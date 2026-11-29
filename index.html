@@ -214,24 +214,28 @@
         <section class="relative w-full h-[320px] sm:h-[390px] rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl bg-sky-900">
           <canvas id="fishingCanvas"></canvas>
 
-          <!-- Equipped Gear Overlay (Top Left of Canvas) -->
-          <div class="absolute top-3 left-3 bg-slate-950/75 backdrop-blur-md border border-slate-700/70 rounded-xl p-2.5 text-xs space-y-1 max-w-[205px] sm:max-w-xs pointer-events-none">
-            <div class="font-bold text-sky-300 flex items-center gap-1.5">
-              <i class="fa-solid fa-toolbox"></i> Perlengkapan Aktif
-            </div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Joran:</span> <span id="hudRod" class="font-semibold text-white">Joran Bambu Cendani</span></div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Benang:</span> <span id="hudLine" class="font-semibold text-white">Senar Nilon Biasa</span></div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Kail:</span> <span id="hudHook" class="font-semibold text-white">Kail Besi Kecil</span></div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Umpan:</span> <span id="hudBait" class="font-semibold text-amber-300">Pelet Ikan (∞)</span></div>
-          </div>
-
-          <!-- VIP Ticket Active Floating Indicator (Top Right) -->
-          <div id="canvasVipStatus" class="hidden absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md vip-border rounded-xl px-3 py-2 text-right">
-            <div class="text-[11px] font-extrabold text-amber-400 flex items-center justify-end gap-1">
+          <!-- VIP Ticket Active Floating Indicator (Top Left) -->
+          <div id="canvasVipStatus" class="hidden absolute top-3 left-3 bg-slate-950/85 backdrop-blur-md vip-border rounded-xl px-3 py-2 text-left">
+            <div class="text-[11px] font-extrabold text-amber-400 flex items-center gap-1">
               <i class="fa-solid fa-ticket"></i> TIKET VIP AKTIF
             </div>
             <div class="text-xs text-white font-bold">+70% LUCKY BOOST</div>
             <div id="vipTimerText" class="text-[10px] text-amber-200">Sisa: 15 Lemparan</div>
+          </div>
+
+          <!-- Equipped Gear Overlay (Top Right of Canvas) -->
+          <div class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-700/70 rounded-xl p-2.5 text-[11px] sm:text-xs space-y-1 max-w-[235px] sm:max-w-xs pointer-events-none">
+            <div class="font-bold text-sky-300 flex items-center justify-between gap-2 pb-0.5 border-b border-slate-800">
+              <span class="flex items-center gap-1.5"><i class="fa-solid fa-toolbox"></i> Perlengkapan Aktif</span>
+              <span id="hudTotalLuck" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+10% Lucky</span>
+            </div>
+            <div class="text-slate-300 truncate"><span class="text-slate-400">Joran:</span> <span id="hudRod" class="font-semibold text-white">Joran Bambu Cendani (+0%)</span></div>
+            <div class="text-slate-300 truncate"><span class="text-slate-400">Benang:</span> <span id="hudLine" class="font-semibold text-white">Senar Nilon Biasa</span></div>
+            <div class="text-slate-300 truncate"><span class="text-slate-400">Kail:</span> <span id="hudHook" class="font-semibold text-white">Kail Besi Kecil (+0%)</span></div>
+            <div class="text-slate-300 truncate"><span class="text-slate-400">Umpan:</span> <span id="hudBait" class="font-semibold text-amber-300">Pelet Ikan (∞) (+0%)</span></div>
+            <div class="text-slate-300 truncate"><span class="text-slate-400">Pemancing:</span> <span id="hudAngler" class="font-semibold text-sky-200">Kang Ujang (+0%)</span></div>
+            <div class="text-slate-300 truncate"><span class="text-slate-400">Peta Spot:</span> <span id="hudSpotLuck" class="font-semibold text-teal-200">Empang Desa Sunda (+0%)</span></div>
+            <div id="hudVipRow" class="text-slate-400 truncate"><span class="text-slate-400">Pass VIP:</span> <span id="hudVipLuck" class="font-semibold text-slate-400">Tidak Aktif (+0%)</span></div>
           </div>
 
           <!-- Status Prompt Banner in Canvas -->
@@ -2400,9 +2404,10 @@
 
     // ==================== HUD & MODAL RENDERERS ====================
     function updateHUD() {
-      const { rod, line, hook, bait, loc } = getEquippedGear();
+      const { rod, line, hook, bait, angler, loc } = getEquippedGear();
+      const totalLuck = getTotalLuck();
       document.getElementById('currentLocationName').textContent = loc.name;
-      document.getElementById('statLuck').textContent = `+${getTotalLuck()}%`;
+      document.getElementById('statLuck').textContent = `+${totalLuck}%`;
       document.getElementById('statMoney').textContent = formatRupiah(state.money);
 
       const shopMoneyEl = document.getElementById('shopStatMoney');
@@ -2410,48 +2415,68 @@
       const topupBalEl = document.getElementById('topupCurrentBalance');
       if (topupBalEl) topupBalEl.textContent = formatRupiah(state.money);
 
-      document.getElementById('hudRod').textContent = rod.name;
-      document.getElementById('hudLine').textContent = line.name;
-      document.getElementById('hudHook').textContent = hook.name;
+      const hudTotalLuckEl = document.getElementById('hudTotalLuck');
+      if (hudTotalLuckEl) hudTotalLuckEl.textContent = `+${totalLuck}% Lucky`;
+
+      document.getElementById('hudRod').innerHTML = `${rod.name} <span class="text-emerald-400 font-bold">(+${rod.luck}%)</span>`;
+      document.getElementById('hudLine').textContent = `${line.name} (Zona ${line.zoneWidth}%)`;
+      document.getElementById('hudHook').innerHTML = `${hook.name} <span class="text-emerald-400 font-bold">(+${hook.luck}%)</span>`;
       const baitCountText = bait.infinite ? '∞' : (state.baitInventory[bait.id] || 0);
-      document.getElementById('hudBait').textContent = `${bait.name} (${baitCountText})`;
+      document.getElementById('hudBait').innerHTML = `${bait.name} (${baitCountText}) <span class="text-emerald-400 font-bold">(+${bait.luck}%)</span>`;
+      const hudAnglerEl = document.getElementById('hudAngler');
+      if (hudAnglerEl) hudAnglerEl.innerHTML = `${angler.name} <span class="text-emerald-400 font-bold">(+${angler.luck || 0}%)</span>`;
+
+      const hudSpotLuckEl = document.getElementById('hudSpotLuck');
+      if (hudSpotLuckEl) hudSpotLuckEl.innerHTML = `${loc.name} <span class="text-emerald-400 font-bold">(+${loc.luckBonus || 0}%)</span>`;
+
+      const hudVipLuckEl = document.getElementById('hudVipLuck');
+      if (hudVipLuckEl) {
+        if (state.vipCastsLeft > 0) {
+          hudVipLuckEl.innerHTML = `<span class="text-amber-300 font-extrabold"><i class="fa-solid fa-crown mr-0.5"></i>+70% Lucky (${state.vipCastsLeft}x)</span>`;
+        } else {
+          hudVipLuckEl.innerHTML = `<span class="text-slate-500">Nonaktif (+0%)</span>`;
+        }
+      }
 
       const vipHeader = document.getElementById('vipHeaderBadge');
       const canvasVip = document.getElementById('canvasVipStatus');
       const modalVipCount = document.getElementById('modalVipCount');
+
       if (state.vipCastsLeft > 0) {
         vipHeader.classList.remove('hidden');
         canvasVip.classList.remove('hidden');
         document.getElementById('vipTimerText').textContent = `Sisa: ${state.vipCastsLeft} Lemparan`;
-        if (modalVipCount) modalVipCount.textContent = `AKTIF — Sisa ${state.vipCastsLeft} Lemparan (+70% Luck)`;
+        modalVipCount.textContent = `AKTIF (${state.vipCastsLeft} Lemparan Tersisa)`;
       } else {
         vipHeader.classList.add('hidden');
         canvasVip.classList.add('hidden');
-        if (modalVipCount) modalVipCount.textContent = 'Tidak Aktif (0 Lemparan)';
+        modalVipCount.textContent = 'Tidak Aktif (0 Lemparan)';
       }
 
+      // Bucket Summary & List
+      const totalBucketVal = state.bucket.reduce((s, f) => s + f.price, 0);
       document.getElementById('bucketCount').textContent = state.bucket.length;
-      const totalBucketVal = state.bucket.reduce((s, i) => s + i.price, 0);
       document.getElementById('bucketValueTotal').textContent = formatRupiah(totalBucketVal);
 
-      const listEl = document.getElementById('recentCatchList');
+      const recentList = document.getElementById('recentCatchList');
       if (state.bucket.length === 0) {
-        listEl.innerHTML = `<div class="text-xs text-slate-500 italic text-center py-8">Belum ada ikan di ember. Ayo lempar kailmu!</div>`;
+        recentList.innerHTML = `<div class="text-xs text-slate-500 italic text-center py-8">Belum ada ikan di ember. Ayo lempar kailmu!</div>`;
       } else {
-        listEl.innerHTML = state.bucket.slice(0, 25).map(item => {
-          const fishObj = FISH_DB.find(f => f.id === item.fishId) || FISH_DB[0];
+        recentList.innerHTML = state.bucket.map(item => {
+          const fishMeta = FISH_DB.find(f => f.id === item.fishId) || { color: '#38bdf8', accent: '#bae6fd', id: 'f' };
           return `
-            <div class="w-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700/80 rounded-xl p-2 flex items-center justify-between gap-2.5 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-700/60 flex items-center justify-center shrink-0">
-                  ${createFishSVG(fishObj, 38)}
-                </div>
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-9 h-7 flex items-center justify-center shrink-0">${createFishSVG(fishMeta, 34)}</div>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">${item.name}</div>
-                  <div class="text-[10px] text-slate-400">${item.weight} kg</div>
+                  <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.2 rounded border rarity-${item.rarity} text-[9px] font-bold">${item.rarity}</span>
+                    <span>${item.weight} kg</span>
+                  </div>
                 </div>
               </div>
-              <div class="text-[11px] font-extrabold text-amber-400 shrink-0">${formatRupiah(item.price)}</div>
+              <div class="text-xs font-extrabold text-amber-300 shrink-0">${formatRupiah(item.price)}</div>
             </div>
           `;
         }).join('');
@@ -2462,43 +2487,39 @@
 
     function openModal(id) {
       if (id === 'assetModal' && !isPortalAdmin()) {
-        showToast('Akses terkunci! Hanya Admin Portal GameZone ID yang bisa membukanya.', 'error');
+        showToast('Akses terkunci! Hanya Admin dari Portal GameZone ID yang dapat mengatur aset gambar.', 'error');
         return;
       }
-      const modal = document.getElementById(id);
-      if (!modal) return;
-      modal.classList.remove('hidden');
-
-      if (id === 'shopModal') renderShop();
-      else if (id === 'mapModal') renderLocations();
-      else if (id === 'questModal') renderQuests();
-      else if (id === 'vipModal') updateHUD();
-      else if (id === 'dexModal') renderDex();
-      else if (id === 'assetModal') populateAssetTargetSelect();
-      else if (id === 'topupModal') renderTopupModal();
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'shopModal') {
+        const shopMoneyEl = document.getElementById('shopStatMoney');
+        if (shopMoneyEl) shopMoneyEl.textContent = formatRupiah(state.money);
+        renderShop();
+      }
+      if (id === 'mapModal') renderLocations();
+      if (id === 'questModal') renderQuests();
+      if (id === 'dexModal') renderDex();
+      if (id === 'vipModal') updateHUD();
+      if (id === 'assetModal') populateAssetTargetSelect();
+      if (id === 'topupModal') renderTopupModal();
     }
 
     function closeModal(id) {
-      const modal = document.getElementById(id);
-      if (modal) modal.classList.add('hidden');
+      document.getElementById(id).classList.add('hidden');
     }
 
-    // ==================== TOKO PERLENGKAPAN & PEMANCING ====================
+    // ==================== SHOP LOGIC ====================
     function switchShopTab(tab) {
       currentShopTab = tab;
       document.querySelectorAll('.shop-tab').forEach(btn => {
         btn.className = 'shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
       });
-      const activeBtn = document.getElementById(`tab-${tab}`);
-      if (activeBtn) {
-        activeBtn.className = 'shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950';
-      }
+      document.getElementById(`tab-${tab}`).className = 'shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950';
       renderShop();
     }
 
     function renderShop() {
       const container = document.getElementById('shopItemsContainer');
-      if (!container) return;
       const items = SHOP_DATA[currentShopTab] || [];
 
       container.innerHTML = items.map(item => {
@@ -2509,171 +2530,281 @@
         if (currentShopTab === 'rods') {
           isOwned = state.ownedRods.includes(item.id);
           isEquipped = state.equippedRod === item.id;
-          statBadge = `Tenaga ${item.power}x • +${item.luck}% Hoki`;
+          statBadge = `Kekuatan ${item.power}x • +${item.luck}% Hoki`;
+        } else if (currentShopTab === 'lines') {
+          isOwned = state.ownedLines.includes(item.id);
+          isEquipped = state.equippedLine === item.id;
+          statBadge = `Zona Aman ${item.zoneWidth}%`;
+        } else if (currentShopTab === 'hooks') {
+          isOwned = state.ownedHooks.includes(item.id);
+          isEquipped = state.equippedHook === item.id;
+          statBadge = `Kecepatan ${item.catchSpeed}x • +${item.luck}% Hoki`;
+        } else if (currentShopTab === 'anglers') {
+          isOwned = (state.ownedAnglers || ['angler_ujang']).includes(item.id);
+          isEquipped = (state.equippedAngler || 'angler_ujang') === item.id;
+          statBadge = `Tenaga +${item.powerBonus} • +${item.luck}% Hoki`;
         } else if (currentShopTab === 'baits') {
           const qty = item.infinite ? '∞' : (state.baitInventory[item.id] || 0);
           isOwned = item.infinite || qty > 0;
           isEquipped = state.equippedBait === item.id;
-          statBadge = `+${item.luck}% Hoki • Cepat ${item.biteSpeed}x • Stok: ${qty}`;
-        } else if (currentShopTab === 'lines') {
-          isOwned = state.ownedLines.includes(item.id);
-          isEquipped = state.equippedLine === item.id;
-          statBadge = `Zona Aman Senar ${item.zoneWidth}%`;
-        } else if (currentShopTab === 'hooks') {
-          isOwned = state.ownedHooks.includes(item.id);
-          isEquipped = state.equippedHook === item.id;
-          statBadge = `Tarik ${item.catchSpeed}x • +${item.luck}% Hoki`;
-        } else if (currentShopTab === 'anglers') {
-          isOwned = state.ownedAnglers.includes(item.id);
-          isEquipped = state.equippedAngler === item.id;
-          statBadge = `+${item.powerBonus} Tenaga • +${item.luck}% Hoki`;
+          statBadge = `+${item.luck}% Hoki • Stok: ${qty}`;
         }
 
-        let actionHtml = '';
+        let actionBtn = '';
         if (currentShopTab === 'baits') {
-          const qty = item.infinite ? 999 : (state.baitInventory[item.id] || 0);
-          actionHtml = `
-            <div class="flex gap-1.5 mt-2">
-              ${qty > 0 ? `<button onclick="equipBait('${item.id}')" class="btn-game flex-1 py-2 px-2 rounded-xl text-xs font-extrabold ${isEquipped ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 hover:bg-slate-600 text-white'}">${isEquipped ? 'Terpasang' : 'Pasang'}</button>` : ''}
-              ${!item.infinite ? `<button onclick="buyOrEquipItem('baits', '${item.id}')" class="btn-game flex-1 py-2 px-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">+${item.qty} (${formatRupiah(item.price)})</button>` : ''}
-            </div>
-          `;
-        } else if (isEquipped) {
-          actionHtml = `<button disabled class="mt-2 w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Sedang Dipakai</button>`;
-        } else if (isOwned) {
-          actionHtml = `<button onclick="buyOrEquipItem('${currentShopTab}', '${item.id}')" class="btn-game mt-2 w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-slate-950">Gunakan</button>`;
+          if (item.infinite) {
+            actionBtn = isEquipped
+              ? `<button disabled class="w-full py-2 rounded-xl bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold">Sedang Dipakai</button>`
+              : `<button onclick="equipItem('baits', '${item.id}')" class="btn-game w-full py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold">Gunakan Umpan</button>`;
+          } else {
+            const qty = state.baitInventory[item.id] || 0;
+            actionBtn = `
+              <div class="flex gap-1.5">
+                <button onclick="buyItem('baits', '${item.id}')" class="btn-game flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+                  Beli +${item.qty} (${formatRupiah(item.price)})
+                </button>
+                ${qty > 0 && !isEquipped ? `<button onclick="equipItem('baits', '${item.id}')" class="btn-game px-3 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold">Pasang</button>` : ''}
+              </div>
+            `;
+          }
         } else {
-          actionHtml = `<button onclick="buyOrEquipItem('${currentShopTab}', '${item.id}')" class="btn-game mt-2 w-full py-2 px-3 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">Beli ${formatRupiah(item.price)}</button>`;
+          if (isEquipped) {
+            actionBtn = `<button disabled class="w-full py-2 rounded-xl bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Sedang Digunakan</button>`;
+          } else if (isOwned) {
+            actionBtn = `<button onclick="equipItem('${currentShopTab}', '${item.id}')" class="btn-game w-full py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold">Gunakan</button>`;
+          } else {
+            actionBtn = `<button onclick="buyItem('${currentShopTab}', '${item.id}')" class="btn-game w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Beli (${formatRupiah(item.price)})</button>`;
+          }
         }
 
         return `
-          <div class="card-25d border ${isEquipped ? 'border-emerald-500/60' : 'border-slate-700/80'} rounded-2xl p-3 flex flex-col justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-16 h-16 rounded-xl item-pedestal-25d flex items-center justify-center shrink-0">
-                ${createGearSVG(currentShopTab, item, 54)}
+          <div class="card-25d border ${isEquipped ? 'border-emerald-400/80' : 'border-slate-700/90'} rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="item-pedestal-25d rounded-xl py-2 mb-2.5 flex items-center justify-center relative">
+                ${createGearSVG(currentShopTab, item, 64)}
+                ${isEquipped ? `<span class="absolute top-1.5 right-1.5 bg-emerald-500 text-slate-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow">AKTIF</span>` : ''}
               </div>
-              <div class="min-w-0">
-                <div class="font-extrabold text-sm text-white truncate">${item.name}</div>
-                <div class="text-[11px] font-bold text-amber-300 mt-0.5">${statBadge}</div>
-                <p class="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-snug">${item.desc}</p>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-bold text-sm text-white leading-snug">${item.name}</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-950 text-sky-300 border border-slate-700 shrink-0">${statBadge}</span>
               </div>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${item.desc}</p>
             </div>
-            ${actionHtml}
+            <div class="pt-1">${actionBtn}</div>
           </div>
         `;
       }).join('');
     }
 
-    function equipBait(id) {
-      state.equippedBait = id;
-      saveState();
-      updateHUD();
-      renderShop();
-      showToast('Umpan berhasil dipasang!', 'success');
-    }
-
-    function buyOrEquipItem(category, id) {
+    function buyItem(category, id) {
       const item = (SHOP_DATA[category] || []).find(i => i.id === id);
       if (!item) return;
 
-      const isAlreadyOwned =
-        (category === 'rods' && state.ownedRods.includes(id)) ||
-        (category === 'lines' && state.ownedLines.includes(id)) ||
-        (category === 'hooks' && state.ownedHooks.includes(id)) ||
-        (category === 'anglers' && state.ownedAnglers.includes(id));
-
-      if (isAlreadyOwned) {
-        if (category === 'rods') state.equippedRod = id;
-        else if (category === 'lines') state.equippedLine = id;
-        else if (category === 'hooks') state.equippedHook = id;
-        else if (category === 'anglers') state.equippedAngler = id;
-        saveState();
-        updateHUD();
-        renderShop();
-        showToast(`${item.name} siap digunakan!`, 'success');
+      if (portalContext.isEmbedded && item.price > 0) {
+        if (portalContext.user && typeof portalContext.user.balance === 'number' && portalContext.user.balance < item.price) {
+          showToast('Saldo Dompet Portal GameZone ID tidak cukup! Silakan Top Up di Portal.', 'error');
+          return;
+        }
+        portalContext.pendingPurchase = { category, id };
+        try {
+          window.parent.postMessage({
+            type: 'GZ_BUY_ITEM',
+            item: {
+              id: item.id,
+              name: category === 'baits' ? `${item.name} (+${item.qty || 10})` : item.name,
+              price: Number(item.price)
+            }
+          }, '*');
+        } catch (e) {}
         return;
       }
 
       if (state.money < item.price) {
-        showToast('Saldo Rupiah tidak cukup! Silakan Top Up atau jual ikan dulu.', 'error');
-        return;
-      }
-
-      if (portalContext.isEmbedded) {
-        portalContext.pendingPurchase = { category, id };
-        window.parent.postMessage({
-          type: 'GZ_BUY_ITEM',
-          item: {
-            id: item.id,
-            name: category === 'baits' ? `${item.name} (+${item.qty || 10})` : item.name,
-            price: Number(item.price)
-          }
-        }, '*');
+        showToast('Saldo Rupiah tidak cukup! Jual ikan hasil tangkapanmu dulu atau Top Up.', 'error');
         return;
       }
 
       completePurchasedItemLocally(category, id, true);
     }
 
-    // ==================== PETA LOKASI PEMANCINGAN ====================
+    function equipItem(category, id) {
+      if (category === 'rods') state.equippedRod = id;
+      else if (category === 'lines') state.equippedLine = id;
+      else if (category === 'hooks') state.equippedHook = id;
+      else if (category === 'anglers') state.equippedAngler = id;
+      else if (category === 'baits') state.equippedBait = id;
+      saveState();
+      updateHUD();
+      renderShop();
+      showToast('Perlengkapan berhasil diganti!', 'info');
+    }
+
+    // ==================== PORTAL TOP UP SALDO ====================
+    function renderTopupModal() {
+      const balEl = document.getElementById('topupCurrentBalance');
+      if (balEl) balEl.textContent = formatRupiah(state.money);
+
+      const pkgGrid = document.getElementById('topupPackagesGrid');
+      if (pkgGrid) {
+        pkgGrid.innerHTML = TOPUP_PACKAGES.map(pkg => {
+          const isSelected = pkg.id === selectedTopupPackageId;
+          return `
+            <button onclick="selectTopupPackage('${pkg.id}')" class="card-25d text-left p-3 rounded-xl border-2 transition ${isSelected ? 'border-emerald-400 bg-emerald-950/30' : pkg.color}">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">${pkg.badge}</span>
+                ${isSelected ? '<i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>' : ''}
+              </div>
+              <div class="text-xs font-bold text-slate-200 truncate">${pkg.name}</div>
+              <div class="font-game text-sm sm:text-base text-amber-300 mt-0.5">${formatRupiah(pkg.amount)}</div>
+              <div class="text-[10px] text-emerald-400 font-semibold mt-1">
+                +${formatRupiah(pkg.bonusMoney)}${pkg.bonusVip > 0 ? ` & +${pkg.bonusVip} VIP` : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const methodGrid = document.getElementById('topupMethodsGrid');
+      if (methodGrid) {
+        methodGrid.innerHTML = TOPUP_METHODS.map(m => {
+          const isSelected = m.id === selectedTopupMethodId;
+          return `
+            <button onclick="selectTopupMethod('${m.id}')" class="p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${isSelected ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-800'}">
+              <i class="fa-solid ${m.icon}"></i>
+              <span class="truncate">${m.name}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const activePkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
+      const activeMethod = TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0];
+      const sumEl = document.getElementById('topupSummaryText');
+      const bonusEl = document.getElementById('topupBonusText');
+      if (sumEl) sumEl.textContent = `${activePkg.name} — ${formatRupiah(activePkg.amount)} (${activeMethod.name})`;
+      if (bonusEl) {
+        bonusEl.textContent = `Total Diterima: ${formatRupiah(activePkg.amount + activePkg.bonusMoney)}${activePkg.bonusVip > 0 ? ` + ${activePkg.bonusVip}x Tiket VIP` : ''}`;
+      }
+    }
+
+    function selectTopupPackage(id) {
+      selectedTopupPackageId = id;
+      renderTopupModal();
+    }
+
+    function selectTopupMethod(id) {
+      selectedTopupMethodId = id;
+      renderTopupModal();
+    }
+
+    function processPortalTopup() {
+      const pkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
+      const method = TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0];
+      const totalAdded = pkg.amount + pkg.bonusMoney;
+
+      state.money += totalAdded;
+      if (pkg.bonusVip > 0) {
+        state.vipCastsLeft += pkg.bonusVip;
+      }
+
+      saveState();
+      updateHUD();
+      renderTopupModal();
+      playCoinSound();
+      showToast(`Top Up ${method.name} berhasil! +${formatRupiah(totalAdded)}${pkg.bonusVip > 0 ? ` & +${pkg.bonusVip} VIP` : ''}`, 'success');
+    }
+
+    function redeemPortalVoucher() {
+      const input = document.getElementById('topupPromoInput');
+      if (!input) return;
+      const code = input.value.trim().toUpperCase();
+      if (!code) {
+        showToast('Masukkan kode promo terlebih dahulu.', 'info');
+        return;
+      }
+
+      const VOUCHERS = {
+        NUSANTARA: { money: 150000, vip: 5, label: 'Voucher Merdeka Nusantara' },
+        MANCING2026: { money: 250000, vip: 8, label: 'Voucher Pemancing Mania' },
+        SULTAN: { money: 500000, vip: 15, label: 'Voucher Sultan Bahari' }
+      };
+
+      const promo = VOUCHERS[code];
+      if (!promo) {
+        showToast('Kode promo tidak valid atau sudah kedaluwarsa.', 'error');
+        return;
+      }
+      if (state.redeemedVouchers && state.redeemedVouchers[code]) {
+        showToast('Kode promo ini sudah pernah diklaim di akunmu!', 'warning');
+        return;
+      }
+
+      state.redeemedVouchers = state.redeemedVouchers || {};
+      state.redeemedVouchers[code] = true;
+      state.money += promo.money;
+      state.vipCastsLeft += promo.vip;
+
+      input.value = '';
+      saveState();
+      updateHUD();
+      renderTopupModal();
+      playCoinSound();
+      showToast(`${promo.label} diklaim! +${formatRupiah(promo.money)} & +${promo.vip} Tiket VIP!`, 'success');
+    }
+
+    // ==================== LOCATIONS (SPOT MEMANCING) ====================
     function renderLocations() {
       const container = document.getElementById('locationsContainer');
-      if (!container) return;
-
       container.innerHTML = LOCATIONS.map(loc => {
-        const unlocked = state.unlockedLocations.includes(loc.id);
+        const isUnlocked = state.unlockedLocations.includes(loc.id);
         const isCurrent = state.location === loc.id;
         const fishCount = FISH_DB.filter(f => f.locations.includes(loc.id)).length;
 
         let btnHtml = '';
         if (isCurrent) {
-          btnHtml = `<button disabled class="mt-3 w-full py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Lokasi Saat Ini</button>`;
-        } else if (unlocked) {
-          btnHtml = `<button onclick="travelToLocation('${loc.id}')" class="btn-game mt-3 w-full py-2 rounded-xl text-xs font-extrabold bg-sky-500 hover:bg-sky-400 text-slate-950">Pindah ke Spot Ini</button>`;
+          btnHtml = `<button disabled class="w-full py-2 rounded-xl bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold"><i class="fa-solid fa-location-dot mr-1"></i>Lokasi Saat Ini</button>`;
+        } else if (isUnlocked) {
+          btnHtml = `<button onclick="travelToLocation('${loc.id}')" class="btn-game w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">Pindah ke Spot Ini</button>`;
         } else {
-          btnHtml = `<button onclick="travelToLocation('${loc.id}')" class="btn-game mt-3 w-full py-2 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-400 text-slate-950">Buka Spot (${formatRupiah(loc.unlockCost)})</button>`;
+          btnHtml = `<button onclick="travelToLocation('${loc.id}')" class="btn-game w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Buka Akses (${formatRupiah(loc.unlockCost)})</button>`;
         }
 
         return `
-          <div class="card-25d border ${isCurrent ? 'border-emerald-400' : 'border-slate-700/80'} rounded-2xl p-3.5 flex flex-col justify-between">
+          <div class="card-25d border ${isCurrent ? 'border-emerald-400' : 'border-slate-700'} rounded-2xl p-4 flex flex-col justify-between gap-3">
             <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700">${loc.region}</span>
-                <span class="text-[11px] font-extrabold text-emerald-400">+${loc.luckBonus}% Hoki</span>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950 text-sky-300 border border-slate-700">${loc.region}</span>
+                <span class="text-[11px] font-bold text-emerald-400">+${loc.luckBonus}% Hoki Spot</span>
               </div>
-              <h4 class="font-extrabold text-sm text-white mt-2">${loc.name}</h4>
-              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${loc.desc}</p>
-              <div class="text-[11px] text-amber-300 font-semibold mt-2">
-                <i class="fa-solid fa-fish mr-1"></i> ${fishCount} Spesies Habitat Terdeteksi
-              </div>
+              <h4 class="font-game text-base text-white mt-1">${loc.name}</h4>
+              <p class="text-xs text-slate-400 mt-1">${loc.desc}</p>
+              <div class="text-[11px] text-slate-300 mt-2"><i class="fa-solid fa-fish text-sky-400 mr-1"></i> ${fishCount} Spesies Ikan Habitat</div>
             </div>
-            ${btnHtml}
+            <div>${btnHtml}</div>
           </div>
         `;
       }).join('');
     }
 
     function travelToLocation(locId) {
+      if (fishingState !== 'IDLE') {
+        showToast('Selesaikan tarikan pancing dulu sebelum pindah tempat!', 'warning');
+        return;
+      }
       const loc = LOCATIONS.find(l => l.id === locId);
       if (!loc) return;
 
       if (!state.unlockedLocations.includes(locId)) {
         if (state.money < loc.unlockCost) {
-          showToast(`Saldo tidak cukup! Butuh ${formatRupiah(loc.unlockCost)} untuk membuka spot ini.`, 'error');
+          showToast('Koin tidak cukup untuk biaya perjalanan ke spot ini!', 'error');
           return;
         }
         state.money -= loc.unlockCost;
         state.unlockedLocations.push(locId);
         playCoinSound();
-        showToast(`Spot baru "${loc.name}" berhasil dibuka!`, 'success');
+        showToast(`Spot baru terbuka: ${loc.name}!`, 'success');
       } else {
-        showToast(`Berpindah lokasi ke ${loc.name}!`, 'info');
-      }
-
-      if (fishingState === 'WAITING') {
-        clearTimeout(biteTimer);
-        fishingState = 'IDLE';
-        updateMainButton();
+        showToast(`Berpindah ke ${loc.name}`, 'info');
       }
 
       state.location = locId;
@@ -2682,274 +2813,181 @@
       renderLocations();
     }
 
-    // ==================== PRESTASI HARIAN, MINGGUAN & BULANAN ====================
+    // ==================== QUESTS / PRESTASI HARIAN, MINGGUAN & BULANAN ====================
     function switchQuestTab(tab) {
       currentQuestTab = tab;
       ['daily', 'weekly', 'monthly'].forEach(t => {
-        const btn = document.getElementById(`qtab-${t}`);
-        if (btn) {
-          btn.className = t === tab
-            ? 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950'
-            : 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
-        }
+        const el = document.getElementById(`qtab-${t}`);
+        if (!el) return;
+        el.className = t === tab
+          ? 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950'
+          : 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
       });
       renderQuests();
     }
 
-    function getQuestProgressValue(statKey) {
-      if (statKey === 'unlockedSpots') return state.unlockedLocations.length;
-      if (statKey === 'uniqueSpecies') return Object.keys(state.dex).length;
-      return state.stats[statKey] || 0;
+    function getQuestProgressValue(q) {
+      if (q.statKey === 'uniqueSpecies') {
+        return Object.keys(state.dex || {}).length;
+      }
+      if (q.statKey === 'unlockedSpots') {
+        return (state.unlockedLocations || ['empang']).length;
+      }
+      return state.stats[q.statKey] || 0;
     }
 
     function updateQuestNotificationBadge() {
-      const badge = document.getElementById('questBadge');
-      if (!badge) return;
-      let claimable = 0;
-      ['daily', 'weekly', 'monthly'].forEach(tab => {
-        (QUEST_TEMPLATES[tab] || []).forEach(q => {
-          if (!state.claimedQuests[q.id] && getQuestProgressValue(q.statKey) >= q.target) {
-            claimable++;
-          }
-        });
+      const allQuests = [...QUEST_TEMPLATES.daily, ...QUEST_TEMPLATES.weekly, ...QUEST_TEMPLATES.monthly];
+      const hasClaimable = allQuests.some(q => {
+        const val = getQuestProgressValue(q);
+        return val >= q.target && !state.claimedQuests[q.id];
       });
-      if (claimable > 0) {
-        badge.textContent = claimable;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      const badge = document.getElementById('questBadge');
+      if (hasClaimable) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
     }
 
     function renderQuests() {
       const container = document.getElementById('questsContainer');
-      if (!container) return;
       const list = QUEST_TEMPLATES[currentQuestTab] || [];
 
       container.innerHTML = list.map(q => {
-        const val = getQuestProgressValue(q.statKey);
-        const pct = Math.min(100, Math.round((val / q.target) * 100));
-        const claimed = !!state.claimedQuests[q.id];
-        const ready = !claimed && val >= q.target;
+        const currentVal = Math.min(q.target, getQuestProgressValue(q));
+        const pct = Math.round((currentVal / q.target) * 100);
+        const isDone = currentVal >= q.target;
+        const isClaimed = !!state.claimedQuests[q.id];
+
+        let btnHtml = '';
+        if (isClaimed) {
+          btnHtml = `<button disabled class="px-4 py-2 rounded-xl bg-slate-800 text-slate-500 text-xs font-bold">Sudah Diklaim</button>`;
+        } else if (isDone) {
+          btnHtml = `<button onclick="claimQuest('${q.id}')" class="btn-game px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold animate-pulse">Klaim Hadiah!</button>`;
+        } else {
+          btnHtml = `<button disabled class="px-4 py-2 rounded-xl bg-slate-800/80 text-slate-400 text-xs font-semibold">${pct}%</button>`;
+        }
 
         return `
-          <div class="card-25d border ${ready ? 'border-amber-400' : 'border-slate-700/80'} rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex-1 min-w-0">
+          <div class="bg-slate-800/80 border ${isDone && !isClaimed ? 'border-emerald-400' : 'border-slate-700'} rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1">
               <div class="flex items-center gap-2">
-                <h4 class="font-extrabold text-sm text-white truncate">${q.title}</h4>
-                <span class="text-[11px] font-bold text-amber-300 shrink-0">+${formatRupiah(q.rewardMoney)}${q.rewardVip > 0 ? ` & +${q.rewardVip} Tiket VIP` : ''}</span>
+                <h4 class="font-bold text-sm text-white">${q.title}</h4>
+                <span class="text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded">
+                  +${formatRupiah(q.rewardMoney)} ${q.rewardVip > 0 ? `& +${q.rewardVip} Tiket VIP` : ''}
+                </span>
               </div>
               <p class="text-xs text-slate-400 mt-0.5">${q.desc}</p>
               <div class="mt-2">
-                <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
-                  <span>Progres: ${Math.min(val, q.target).toLocaleString('id-ID')} / ${q.target.toLocaleString('id-ID')}</span>
-                  <span class="font-bold text-sky-300">${pct}%</span>
+                <div class="flex justify-between text-[10px] text-slate-300 mb-0.5">
+                  <span>Progres</span>
+                  <span>${currentVal.toLocaleString('id-ID')} / ${q.target.toLocaleString('id-ID')}</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                  <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width: ${pct}%;"></div>
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                  <div class="h-full bg-sky-400 transition-all" style="width: ${pct}%;"></div>
                 </div>
               </div>
             </div>
-            <div class="shrink-0">
-              ${claimed
-                ? `<button disabled class="w-full sm:w-28 py-2 px-3 rounded-xl text-xs font-extrabold bg-slate-800 text-slate-500">Diklaim</button>`
-                : ready
-                  ? `<button onclick="claimQuest('${q.id}')" class="btn-game w-full sm:w-28 py-2 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 animate-pulse">Klaim Hadiah</button>`
-                  : `<button disabled class="w-full sm:w-28 py-2 px-3 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">Berjalan</button>`
-              }
-            </div>
+            <div class="shrink-0 self-end sm:self-center">${btnHtml}</div>
           </div>
         `;
       }).join('');
     }
 
     function claimQuest(questId) {
-      let quest = null;
-      for (const tab of ['daily', 'weekly', 'monthly']) {
-        quest = (QUEST_TEMPLATES[tab] || []).find(q => q.id === questId);
-        if (quest) break;
-      }
-      if (!quest || state.claimedQuests[quest.id]) return;
-      if (getQuestProgressValue(quest.statKey) < quest.target) return;
+      const all = [...QUEST_TEMPLATES.daily, ...QUEST_TEMPLATES.weekly, ...QUEST_TEMPLATES.monthly];
+      const q = all.find(item => item.id === questId);
+      if (!q || state.claimedQuests[questId]) return;
 
-      state.claimedQuests[quest.id] = true;
-      state.money += quest.rewardMoney;
-      state.vipCastsLeft += (quest.rewardVip || 0);
+      const val = getQuestProgressValue(q);
+      if (val < q.target) return;
+
+      state.claimedQuests[questId] = true;
+      state.money += q.rewardMoney;
+      if (q.rewardVip > 0) state.vipCastsLeft += q.rewardVip;
+
       saveState();
       updateHUD();
       renderQuests();
       playCoinSound();
-      showToast(`Hadiah diklaim: +${formatRupiah(quest.rewardMoney)}${quest.rewardVip > 0 ? ` & +${quest.rewardVip} Tiket VIP` : ''}!`, 'success');
+      showToast(`Prestasi "${q.title}" diklaim! +${formatRupiah(q.rewardMoney)}`, 'success');
     }
 
-    // ==================== PASS VIP ====================
+    // ==================== PASS VIP PURCHASE ====================
     function buyVipTicket(casts, cost) {
-      if (state.money < cost) {
-        showToast('Saldo Rupiah tidak mencukupi untuk membeli Pass VIP!', 'error');
-        return;
-      }
-      const vipId = casts >= 50 ? 'vip_50' : 'vip_15';
       if (portalContext.isEmbedded) {
+        if (portalContext.user && typeof portalContext.user.balance === 'number' && portalContext.user.balance < cost) {
+          showToast('Saldo Dompet Portal GameZone ID tidak cukup untuk Pass VIP! Silakan Top Up di Portal.', 'error');
+          return;
+        }
+        const vipId = casts === 50 ? 'vip_50' : 'vip_15';
         portalContext.pendingPurchase = { category: 'vip', id: vipId };
-        window.parent.postMessage({
-          type: 'GZ_BUY_ITEM',
-          item: {
-            id: vipId,
-            name: casts >= 50 ? 'Pass VIP Sultan (50x +70% Luck)' : 'Tiket Pass VIP Harian (15x +70% Luck)',
-            price: cost
-          }
-        }, '*');
+        try {
+          window.parent.postMessage({
+            type: 'GZ_BUY_ITEM',
+            item: {
+              id: vipId,
+              name: casts === 50 ? 'Pass VIP Sultan (50x +70% Luck)' : 'Tiket Pass VIP Harian (15x +70% Luck)',
+              price: cost
+            }
+          }, '*');
+        } catch (e) {}
         return;
       }
-      completePurchasedItemLocally('vip', vipId, true);
+
+      if (state.money < cost) {
+        showToast('Saldo tidak cukup untuk membeli Pass VIP! Top Up atau jual ikan dulu.', 'error');
+        return;
+      }
+      completePurchasedItemLocally('vip', casts === 50 ? 'vip_50' : 'vip_15', true);
     }
 
-    // ==================== ENSIKLOPEDIA IKAN ====================
+    // ==================== ENSIKLOPEDIA / FISH DEX ====================
     function filterDex(rarity) {
       currentDexFilter = rarity;
       document.querySelectorAll('.dex-filter').forEach(btn => {
-        const isMatch = btn.getAttribute('onclick')?.includes(`'${rarity}'`);
-        btn.className = isMatch
-          ? 'dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-500 text-white whitespace-nowrap'
-          : 'dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap';
+        btn.classList.remove('bg-indigo-500', 'text-white');
+        btn.classList.add('bg-slate-800');
       });
+      event.target.classList.remove('bg-slate-800');
+      event.target.classList.add('bg-indigo-500', 'text-white');
       renderDex();
     }
 
     function renderDex() {
-      const container = document.getElementById('dexContainer');
-      const progressEl = document.getElementById('dexProgress');
-      if (!container) return;
-
       const unlockedCount = Object.keys(state.dex).length;
-      if (progressEl) progressEl.textContent = `${unlockedCount}/${FISH_DB.length}`;
+      document.getElementById('dexProgress').textContent = `${unlockedCount}/${FISH_DB.length}`;
 
-      const filtered = currentDexFilter === 'ALL'
+      const list = currentDexFilter === 'ALL'
         ? FISH_DB
         : FISH_DB.filter(f => f.rarity === currentDexFilter);
 
-      container.innerHTML = filtered.map(fish => {
-        const entry = state.dex[fish.id];
-        const discovered = !!entry;
+      const container = document.getElementById('dexContainer');
+      container.innerHTML = list.map(fish => {
+        const record = state.dex[fish.id];
+        const isCaught = !!record;
+
         return `
-          <div class="card-25d border ${discovered ? 'border-indigo-500/50' : 'border-slate-800 opacity-65'} rounded-2xl p-3 text-center flex flex-col justify-between">
-            <div>
-              <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full border rarity-${fish.rarity} mb-2">${fish.rarity}</span>
-              <div class="h-16 flex items-center justify-center ${discovered ? '' : 'brightness-0 invert opacity-25'}">
-                ${createFishSVG(fish, 64)}
-              </div>
-              <div class="font-extrabold text-xs text-white mt-2 line-clamp-1">${discovered ? fish.name : '??? (Belum Tertangkap)'}</div>
+          <div class="card-25d border ${isCaught ? 'border-slate-700' : 'border-slate-800/80 opacity-65'} rounded-2xl p-3 flex flex-col items-center text-center justify-between">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border rarity-${fish.rarity} mb-2">${fish.rarity}</span>
+            <div class="w-20 h-16 flex items-center justify-center my-1 ${isCaught ? '' : 'brightness-0 invert opacity-25'}">
+              ${createFishSVG(fish, 72)}
             </div>
-            <div class="mt-2 pt-2 border-t border-slate-800 text-[10px] text-slate-400">
-              ${discovered ? `Tertangkap: <b class="text-sky-300">${entry.count}x</b> • Rekor: <b class="text-amber-300">${entry.maxWeight} kg</b>` : 'Pancing di habitatnya'}
+            <h4 class="font-bold text-xs text-white mt-1 line-clamp-1">${isCaught ? fish.name : '??? (Belum Tertangkap)'}</h4>
+            <div class="text-[10px] text-slate-400 mt-1">
+              ${isCaught ? `Tertangkap: ${record.count}x • Rekor: ${record.maxWeight} kg` : 'Pancing di spot habitatnya'}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // ==================== PORTAL TOP UP SALDO ====================
-    function renderTopupModal() {
-      const pkgGrid = document.getElementById('topupPackagesGrid');
-      const methodGrid = document.getElementById('topupMethodsGrid');
-      if (!pkgGrid || !methodGrid) return;
-
-      pkgGrid.innerHTML = TOPUP_PACKAGES.map(pkg => {
-        const selected = pkg.id === selectedTopupPackageId;
-        return `
-          <button onclick="selectTopupPackage('${pkg.id}')" class="card-25d border-2 ${selected ? 'border-emerald-400 bg-emerald-950/30' : pkg.color} rounded-2xl p-3 text-left flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">${pkg.badge}</span>
-              ${selected ? '<i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>' : ''}
-            </div>
-            <div class="font-bold text-xs text-slate-200 mt-2">${pkg.name}</div>
-            <div class="font-game text-base text-white mt-0.5">${formatRupiah(pkg.amount)}</div>
-            <div class="text-[10px] text-emerald-400 font-semibold mt-1">+${formatRupiah(pkg.bonusMoney)} Bonus</div>
-          </button>
-        `;
-      }).join('');
-
-      methodGrid.innerHTML = TOPUP_METHODS.map(m => {
-        const selected = m.id === selectedTopupMethodId;
-        return `
-          <button onclick="selectTopupMethod('${m.id}')" class="py-2.5 px-2 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-1 transition ${selected ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
-            <i class="fa-solid ${m.icon} text-base"></i>
-            <span class="truncate max-w-full">${m.name}</span>
-          </button>
-        `;
-      }).join('');
-
-      const activePkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
-      const activeMethod = TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0];
-      document.getElementById('topupSummaryText').textContent = `${activePkg.name} — ${formatRupiah(activePkg.amount)} (${activeMethod.name})`;
-      document.getElementById('topupBonusText').textContent = `Bonus: +${formatRupiah(activePkg.bonusMoney)} Saldo${activePkg.bonusVip > 0 ? ` & +${activePkg.bonusVip} Tiket VIP` : ''}`;
-    }
-
-    function selectTopupPackage(pkgId) {
-      selectedTopupPackageId = pkgId;
-      renderTopupModal();
-    }
-
-    function selectTopupMethod(methodId) {
-      selectedTopupMethodId = methodId;
-      renderTopupModal();
-    }
-
-    function redeemPortalVoucher() {
-      const input = document.getElementById('topupPromoInput');
-      if (!input) return;
-      const code = input.value.trim().toUpperCase();
-      if (!code) {
-        showToast('Masukkan kode promo terlebih dahulu!', 'info');
-        return;
-      }
-      if (state.redeemedVouchers[code]) {
-        showToast(`Kode promo "${code}" sudah pernah digunakan!`, 'error');
-        return;
-      }
-
-      const vouchers = {
-        NUSANTARA: { money: 100000, vip: 5, label: 'Rp 100.000 + 5 Tiket VIP' },
-        MANCING2026: { money: 150000, vip: 8, label: 'Rp 150.000 + 8 Tiket VIP' },
-        SULTAN: { money: 500000, vip: 20, label: 'Rp 500.000 + 20 Tiket VIP' }
-      };
-
-      const reward = vouchers[code];
-      if (!reward) {
-        showToast('Kode promo tidak valid!', 'error');
-        return;
-      }
-
-      state.redeemedVouchers[code] = true;
-      state.money += reward.money;
-      state.vipCastsLeft += reward.vip;
-      input.value = '';
-      saveState();
-      updateHUD();
-      playCoinSound();
-      showToast(`Voucher "${code}" berhasil diklaim! (+${reward.label})`, 'success');
-    }
-
-    function processPortalTopup() {
-      const pkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
-      const totalAdded = pkg.amount + pkg.bonusMoney;
-      state.money += totalAdded;
-      state.vipCastsLeft += (pkg.bonusVip || 0);
-      saveState();
-      updateHUD();
-      playCoinSound();
-      showToast(`Top Up berhasil! Saldo bertambah ${formatRupiah(totalAdded)}${pkg.bonusVip > 0 ? ` & +${pkg.bonusVip} Tiket VIP` : ''}!`, 'success');
-    }
-
-    // ==================== TOAST & MAIN LOOP ====================
-    function showToast(message, type = 'info') {
+    // ==================== TOAST NOTIFICATIONS ====================
+    function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
-      if (!container) return;
       const colors = {
-        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-200',
-        error: 'bg-rose-950/95 border-rose-400 text-rose-200',
-        warning: 'bg-amber-950/95 border-amber-400 text-amber-200',
-        info: 'bg-slate-900/95 border-sky-400 text-sky-200'
+        success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
+        error: 'bg-rose-900/95 border-rose-400 text-rose-100',
+        warning: 'bg-amber-900/95 border-amber-400 text-amber-100',
+        info: 'bg-slate-800/95 border-sky-400 text-sky-100'
       };
       const icons = {
         success: 'fa-circle-check text-emerald-400',
@@ -2959,36 +2997,43 @@
       };
 
       const toast = document.createElement('div');
-      toast.className = `border ${colors[type] || colors.info} backdrop-blur-md px-3.5 py-2.5 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2.5 transition-all duration-300`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+      toast.className = `border px-3.5 py-2.5 rounded-xl shadow-xl backdrop-blur-md flex items-center gap-2.5 text-xs font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${msg}</span>`;
       container.appendChild(toast);
 
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
       setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
+        toast.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => toast.remove(), 300);
-      }, 3000);
+      }, 2800);
     }
 
+    // ==================== MAIN ANIMATION LOOP ====================
     let lastFrameTime = 0;
     function gameLoop(timestamp) {
-      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000 || 0.016);
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
       lastFrameTime = timestamp;
 
       updateMinigame(dt);
       drawScene(timestamp);
+
       requestAnimationFrame(gameLoop);
     }
 
-    // ==================== INITIALIZE GAME ====================
-    initCustomAssets();
-    resizeCanvas();
-    initAmbientFish();
-    updateAdminAssetLockUI();
-    registerAllShopItemsToPortal();
-    updateHUD();
-    updateMainButton();
-    requestAnimationFrame(gameLoop);
+    window.onload = function () {
+      initCustomAssets();
+      updateAdminAssetLockUI();
+      registerAllShopItemsToPortal();
+      resizeCanvas();
+      initAmbientFish();
+      updateHUD();
+      updateMainButton();
+      requestAnimationFrame(gameLoop);
+    };
   </script>
 </body>
 </html>
