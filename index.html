@@ -1,0 +1,3042 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mancing Mania Nusantara - Game Memancing Indonesia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #06131d;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(14, 165, 233, 0.09), transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(16, 185, 129, 0.07), transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 2px, transparent 2px, transparent 8px);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .font-game {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Subtle Card Texture */
+    .card-textured {
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.15) 100%);
+    }
+    /* 2.5D Elevated Card & Depth Effects */
+    .card-25d {
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+      box-shadow:
+        0 8px 0 rgba(2, 6, 23, 0.85),
+        0 14px 24px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform: translateY(0);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-25d:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 11px 0 rgba(2, 6, 23, 0.9),
+        0 18px 28px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .item-pedestal-25d {
+      background: radial-gradient(ellipse at 50% 75%, rgba(56, 189, 248, 0.22) 0%, rgba(15, 23, 42, 0.6) 65%, transparent 100%);
+      border-bottom: 3px solid rgba(56, 189, 248, 0.25);
+      box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.45);
+    }
+    .fish-25d-shadow {
+      filter: drop-shadow(0 8px 6px rgba(2, 6, 23, 0.65)) drop-shadow(0 2px 2px rgba(255, 255, 255, 0.15));
+    }
+    /* Custom Game Buttons */
+    .btn-game {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-game:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    /* VIP Shimmer */
+    .vip-glow {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 45%, #d97706 100%);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.45);
+    }
+    .vip-border {
+      border: 2px solid #fbbf24;
+      box-shadow: inset 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+      border-radius: 999px;
+    }
+    /* Rarity Badges */
+    .rarity-Biasa { background: #334155; color: #e2e8f0; border-color: #64748b; }
+    .rarity-TidakUmum { background: #065f46; color: #a7f3d0; border-color: #10b981; }
+    .rarity-Langka { background: #1e40af; color: #bfdbfe; border-color: #3b82f6; }
+    .rarity-Epik { background: #581c87; color: #e9d5ff; border-color: #a855f7; }
+    .rarity-Legendaris { background: #9a3412; color: #fed7aa; border-color: #f97316; }
+    .rarity-Mitos { background: linear-gradient(90deg, #831843, #713f12); color: #fef08a; border-color: #facc15; animation: pulseBorder 2s infinite; }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 8px rgba(250, 204, 21, 0.5); }
+      50% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.95); }
+    }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- TOP HEADER HUD -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 py-2.5 shadow-lg">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand & Location Badge -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-fish-fins text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-game text-base sm:text-lg tracking-wide text-sky-300 leading-none">Mancing Nusantara</h1>
+            <span id="vipHeaderBadge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full vip-glow text-slate-950 uppercase tracking-wider">
+              <i class="fa-solid fa-crown mr-0.5"></i>VIP +70% LUCK
+            </span>
+          </div>
+          <button onclick="openModal('mapModal')" class="mt-1 flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200 font-semibold transition">
+            <i class="fa-solid fa-location-dot text-rose-400"></i>
+            <span id="currentLocationName">Empang Desa Sunda</span>
+            <span class="bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded text-[10px] border border-slate-700">Ganti Spot</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats & Currency -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Luck Stat -->
+        <div class="bg-slate-800/90 border border-slate-700/80 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5" title="Total Peluang Hoki Ikan Langka">
+          <i class="fa-solid fa-clover text-emerald-400 text-sm"></i>
+          <div>
+            <div class="text-[10px] text-slate-400 leading-none">Hoki</div>
+            <div id="statLuck" class="text-xs sm:text-sm font-bold text-emerald-300 leading-tight">+10%</div>
+          </div>
+        </div>
+
+        <!-- Money / Koin -->
+        <button onclick="openModal('topupModal')" class="bg-slate-800/90 hover:bg-slate-800 border border-amber-500/40 hover:border-amber-400 px-3 py-1.5 rounded-xl flex items-center gap-2 transition text-left" title="Klik untuk Top Up Saldo Game">
+          <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
+          <div>
+            <div class="text-[10px] text-slate-400 leading-none flex items-center gap-1">
+              <span>Saldo Rupiah</span>
+              <span class="bg-emerald-500 text-slate-950 font-extrabold px-1 rounded text-[9px]">+TOPUP</span>
+            </div>
+            <div id="statMoney" class="text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">Rp 50.000</div>
+          </div>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300" title="Suara Efek">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-sm"></i>
+        </button>
+
+        <!-- Custom Visual Assets Manager Button (Khusus Admin Portal GameZone ID) -->
+        <button id="adminAssetBtn" onclick="openAssetManagerSecure()" class="hidden w-9 h-9 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-500/50 flex items-center justify-center text-amber-300 shadow-md" title="Atur Aset Gambar (Khusus Admin Portal)">
+          <i class="fa-solid fa-lock-open text-sm"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN GAME CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-4 flex flex-col gap-3">
+
+    <!-- Quick Navigation Bar (Outside Canvas) -->
+    <nav class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+      <button onclick="openModal('shopModal')" class="btn-game bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold py-2.5 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm">
+        <i class="fa-solid fa-store text-base"></i>
+        <span>Toko Alat</span>
+      </button>
+
+      <button onclick="openModal('mapModal')" class="btn-game bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-bold py-2.5 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm">
+        <i class="fa-solid fa-map-location-dot text-base"></i>
+        <span>Peta Spot</span>
+      </button>
+
+      <button onclick="openModal('questModal')" class="relative btn-game bg-gradient-to-b from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold py-2.5 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm">
+        <i class="fa-solid fa-trophy text-base text-amber-300"></i>
+        <span>Prestasi</span>
+        <span id="questBadge" class="hidden absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-slate-950 animate-bounce">!</span>
+      </button>
+
+      <button onclick="openModal('vipModal')" class="btn-game vip-glow text-slate-950 font-extrabold py-2.5 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm">
+        <i class="fa-solid fa-crown text-base"></i>
+        <span>Pass VIP</span>
+      </button>
+
+      <button onclick="openModal('dexModal')" class="btn-game bg-gradient-to-b from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-bold py-2.5 px-2 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span>Buku Ikan</span>
+      </button>
+    </nav>
+
+    <!-- CANVAS FISHING STAGE -->
+    <section class="relative w-full h-[340px] sm:h-[420px] rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl bg-sky-900">
+      <canvas id="fishingCanvas"></canvas>
+
+      <!-- Equipped Gear Overlay (Top Left of Canvas) -->
+      <div class="absolute top-3 left-3 bg-slate-950/75 backdrop-blur-md border border-slate-700/70 rounded-xl p-2.5 text-xs space-y-1 max-w-[210px] sm:max-w-xs pointer-events-none">
+        <div class="font-bold text-sky-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-toolbox"></i> Perlengkapan Aktif
+        </div>
+        <div class="text-slate-300 truncate"><span class="text-slate-400">Joran:</span> <span id="hudRod" class="font-semibold text-white">Joran Bambu Cendani</span></div>
+        <div class="text-slate-300 truncate"><span class="text-slate-400">Benang:</span> <span id="hudLine" class="font-semibold text-white">Senar Nilon Biasa</span></div>
+        <div class="text-slate-300 truncate"><span class="text-slate-400">Kail:</span> <span id="hudHook" class="font-semibold text-white">Kail Besi Kecil</span></div>
+        <div class="text-slate-300 truncate"><span class="text-slate-400">Umpan:</span> <span id="hudBait" class="font-semibold text-amber-300">Pelet Ikan (∞)</span></div>
+      </div>
+
+      <!-- VIP Ticket Active Floating Indicator (Top Right) -->
+      <div id="canvasVipStatus" class="hidden absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md vip-border rounded-xl px-3 py-2 text-right">
+        <div class="text-[11px] font-extrabold text-amber-400 flex items-center justify-end gap-1">
+          <i class="fa-solid fa-ticket"></i> TIKET VIP AKTIF
+        </div>
+        <div class="text-xs text-white font-bold">+70% LUCKY BOOST</div>
+        <div id="vipTimerText" class="text-[10px] text-amber-200">Sisa: 15 Lemparan</div>
+      </div>
+
+      <!-- Status Prompt Banner in Canvas -->
+      <div id="canvasStatusBanner" class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-950/80 backdrop-blur-md border border-slate-700 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-sky-200 whitespace-nowrap shadow-lg">
+        Tekan tombol "Lempar Kail" di bawah untuk mulai memancing!
+      </div>
+
+      <!-- MINIGAME TENSION BAR OVERLAY (Shown when fish bites) -->
+      <div id="reelMinigameUI" class="hidden absolute inset-x-4 sm:inset-x-16 top-1/2 -translate-y-1/2 bg-slate-950/90 backdrop-blur-md border-2 border-amber-400 rounded-2xl p-4 shadow-2xl">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs sm:text-sm font-extrabold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt animate-pulse"></i> IKAN MENYAMBAR! TAHAN & TARIK!
+          </span>
+          <span id="fishFightLabel" class="text-xs font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">Perlawanan Sedang</span>
+        </div>
+
+        <!-- Progress Catch Bar -->
+        <div class="mb-2">
+          <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
+            <span>Progres Menarik Ikan</span>
+            <span id="catchProgressText" class="font-bold text-emerald-400">30%</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div id="catchProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-75" style="width: 30%;"></div>
+          </div>
+        </div>
+
+        <!-- Tension Zone Bar -->
+        <div>
+          <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
+            <span>Ketegangan Senar (Jaga di Zona Hijau!)</span>
+            <span id="tensionValueText" class="font-bold text-amber-300">Aman</span>
+          </div>
+          <div class="relative w-full h-5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+            <!-- Safe Sweet Spot Zone -->
+            <div id="sweetSpotZone" class="absolute top-0 bottom-0 bg-emerald-500/35 border-x-2 border-emerald-400" style="left: 35%; width: 32%;"></div>
+            <!-- Danger Zone Right -->
+            <div class="absolute top-0 bottom-0 right-0 w-[18%] bg-rose-600/40"></div>
+            <!-- Tension Indicator Needle -->
+            <div id="tensionNeedle" class="absolute top-0 bottom-0 w-2 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-75" style="left: 45%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTION CONTROLS ROW (Outside Canvas) -->
+    <div class="flex flex-wrap items-center justify-center gap-3 py-1">
+      <button id="mainActionBtn" onmousedown="startReeling()" onmouseup="stopReeling()" ontouchstart="startReeling(event)" ontouchend="stopReeling(event)" onclick="handleMainButtonClick()" class="btn-game w-full sm:w-auto min-w-[260px] bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-game text-lg sm:text-xl tracking-wide py-3.5 px-8 rounded-2xl shadow-xl flex items-center justify-center gap-3 border border-sky-300/30">
+        <i id="mainBtnIcon" class="fa-solid fa-water"></i>
+        <span id="mainBtnText">LEMPAR KAIL</span>
+      </button>
+
+      <button onclick="sellAllFish()" id="sellAllBtn" class="btn-game bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 text-sm">
+        <i class="fa-solid fa-sack-dollar"></i>
+        <span>Jual Semua Ikan (<span id="bucketCount">0</span>)</span>
+      </button>
+    </div>
+
+    <!-- RECENT CATCHES / LIVE BUCKET BAR -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-2">
+          <i class="fa-solid fa-bucket text-sky-400"></i> Ember Tangkapan Terbaru
+        </h2>
+        <span id="bucketValueTotal" class="text-xs font-bold text-amber-400">Estimasi Jual: Rp 0</span>
+      </div>
+      <div id="recentCatchList" class="flex gap-2 overflow-x-auto pb-1 min-h-[64px] items-center">
+        <div class="text-xs text-slate-500 italic px-2">Belum ada ikan di ember. Ayo lempar kailmu!</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. TOKO PERLENGKAPAN MODAL -->
+  <div id="shopModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i class="fa-solid fa-store text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-game text-lg text-white leading-tight">Toko Pancing Nusantara</h3>
+            <p class="text-xs text-slate-400">Upgrade joran, benang, kail, dan beli umpan jitu!</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="openModal('topupModal')" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1">
+            <i class="fa-solid fa-circle-plus"></i>
+            <span class="hidden sm:inline">Top Up</span>
+          </button>
+          <div class="bg-slate-950/90 border border-amber-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2">
+            <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
+            <div>
+              <div class="text-[10px] text-slate-400 leading-none">Saldo Akun</div>
+              <div id="shopStatMoney" class="text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">Rp 50.000</div>
+            </div>
+          </div>
+          <button onclick="closeModal('shopModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shop Category Tabs -->
+      <div class="grid grid-cols-5 gap-1 p-2 bg-slate-950/60 border-b border-slate-800">
+        <button onclick="switchShopTab('rods')" id="tab-rods" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">
+          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Joran
+        </button>
+        <button onclick="switchShopTab('baits')" id="tab-baits" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-worm mr-1"></i>Umpan
+        </button>
+        <button onclick="switchShopTab('lines')" id="tab-lines" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-bezier-curve mr-1"></i>Benang
+        </button>
+        <button onclick="switchShopTab('hooks')" id="tab-hooks" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-anchor mr-1"></i>Kail
+        </button>
+        <button onclick="switchShopTab('anglers')" id="tab-anglers" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-user-astronaut mr-1"></i>Pemancing
+        </button>
+      </div>
+
+      <!-- Shop Items Container -->
+      <div id="shopItemsContainer" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. LOKASI MEMANCING (PETA INDONESIA) MODAL -->
+  <div id="mapModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-map-location-dot text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-game text-lg text-white leading-tight">Pilih Spot Pemancingan Indonesia</h3>
+            <p class="text-xs text-slate-400">Setiap perairan memiliki habitat ikan langka yang berbeda</p>
+          </div>
+        </div>
+        <button onclick="closeModal('mapModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="locationsContainer" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. PRESTASI HARIAN, MINGGUAN & BULANAN MODAL -->
+  <div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
+            <i class="fa-solid fa-trophy text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-game text-lg text-white leading-tight">Prestasi Harian, Mingguan & Bulanan</h3>
+            <p class="text-xs text-slate-400">Selesaikan misi untuk mendapatkan hadiah koin & tiket!</p>
+          </div>
+        </div>
+        <button onclick="closeModal('questModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 p-2.5 bg-slate-950/60 border-b border-slate-800 shrink-0">
+        <button onclick="switchQuestTab('daily')" id="qtab-daily" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950">
+          <i class="fa-solid fa-sun mr-1"></i>Harian
+        </button>
+        <button onclick="switchQuestTab('weekly')" id="qtab-weekly" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-calendar-week mr-1"></i>Mingguan
+        </button>
+        <button onclick="switchQuestTab('monthly')" id="qtab-monthly" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          <i class="fa-solid fa-calendar-days mr-1"></i>Bulanan
+        </button>
+      </div>
+
+      <div id="questsContainer" class="p-4 overflow-y-auto space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. PASS VIP (70% LUCKY TICKET) MODAL -->
+  <div id="vipModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border-2 border-amber-400 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl">
+      <div class="p-5 vip-glow text-slate-950 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <i class="fa-solid fa-crown text-3xl"></i>
+          <div>
+            <h3 class="font-game text-xl leading-none">PASS VIP NUSANTARA</h3>
+            <p class="text-xs font-bold opacity-85 mt-1">Tiket Pemancing Sultan +70% Lucky!</p>
+          </div>
+        </div>
+        <button onclick="closeModal('vipModal')" class="w-8 h-8 rounded-lg bg-slate-950/20 hover:bg-slate-950/30 text-slate-950 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="bg-slate-800/80 border border-amber-500/30 rounded-xl p-4 space-y-2.5">
+          <div class="text-sm font-bold text-amber-300">Keuntungan Tiket Memancing VIP:</div>
+          <ul class="text-xs sm:text-sm text-slate-200 space-y-2">
+            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span><b>+70% LUCKY BOOST</b> peluang ikan Langka, Epik, Legendaris & Mitos!</span></li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span><b>+35% Harga Jual Ikan</b> otomatis saat menjual tangkapan.</span></li>
+            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span><b>Tarikan Ikan Lebih Stabil</b> di zona hijau senar.</span></li>
+          </ul>
+        </div>
+
+        <div id="vipStatusBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
+          <div class="text-xs text-slate-400">Status Tiket VIP Saat Ini</div>
+          <div id="modalVipCount" class="text-lg font-extrabold text-amber-400 mt-0.5">Tidak Aktif (0 Lemparan)</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="buyVipTicket(15, 75000)" class="btn-game bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 p-3.5 rounded-xl text-left flex flex-col justify-between">
+            <div class="flex justify-between items-center w-full">
+              <span class="font-extrabold text-sm">Tiket VIP Harian</span>
+              <span class="bg-slate-950 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">+70% LUCK</span>
+            </div>
+            <div class="text-xs opacity-85 my-1">Berlaku untuk 15x Lemparan</div>
+            <div class="font-game text-base mt-1">Rp 75.000</div>
+          </button>
+
+          <button onclick="buyVipTicket(50, 200000)" class="btn-game bg-gradient-to-b from-orange-400 to-rose-500 text-white p-3.5 rounded-xl text-left flex flex-col justify-between border border-amber-300">
+            <div class="flex justify-between items-center w-full">
+              <span class="font-extrabold text-sm">Pass VIP Sultan</span>
+              <span class="bg-amber-300 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">HEMAT</span>
+            </div>
+            <div class="text-xs opacity-90 my-1">Berlaku untuk 50x Lemparan</div>
+            <div class="font-game text-base mt-1">Rp 200.000</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ENSIKLOPEDIA IKAN INDONESIA MODAL -->
+  <div id="dexModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-4xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+            <i class="fa-solid fa-book-open text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-game text-lg text-white leading-tight">Ensiklopedia Ikan Nusantara</h3>
+            <p class="text-xs text-slate-400">Koleksi ikan asli Indonesia dari Biasa hingga Sangat Langka (<span id="dexProgress">0/100</span>)</p>
+          </div>
+        </div>
+        <button onclick="closeModal('dexModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Filter Rarity -->
+      <div class="flex flex-wrap items-center gap-2 p-3 bg-slate-950/60 border-b border-slate-800 shrink-0">
+        <button onclick="filterDex('ALL')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-500 text-white whitespace-nowrap">Semua</button>
+        <button onclick="filterDex('Biasa')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">Biasa</button>
+        <button onclick="filterDex('TidakUmum')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 whitespace-nowrap">Tidak Umum</button>
+        <button onclick="filterDex('Langka')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-blue-300 whitespace-nowrap">Langka</button>
+        <button onclick="filterDex('Epik')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-purple-300 whitespace-nowrap">Epik</button>
+        <button onclick="filterDex('Legendaris')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-orange-300 whitespace-nowrap">Legendaris</button>
+        <button onclick="filterDex('Mitos')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 whitespace-nowrap">Sangat Langka (Mitos)</button>
+      </div>
+
+      <div id="dexContainer" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. CATCH RESULT POPUP MODAL -->
+  <div id="catchModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-sky-400 w-full max-w-sm rounded-3xl p-5 text-center shadow-2xl transform transition-all">
+      <div id="catchRarityTag" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full border mb-3 uppercase tracking-wider">
+        LANGKA
+      </div>
+      <div id="catchFishArt" class="w-28 h-28 mx-auto my-2 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center animate-float shadow-inner">
+        <!-- SVG Fish injected here -->
+      </div>
+      <h3 id="catchFishName" class="font-game text-2xl text-white mt-2">Arwana Super Red</h3>
+      <p id="catchFishOrigin" class="text-xs text-sky-300 font-semibold">Habitat: Sungai Kapuas & Rawa</p>
+      <p id="catchFishDesc" class="text-xs text-slate-400 mt-2 leading-relaxed">Ikan hias legendaris asli Kalimantan dengan sisik merah menyala yang sangat berharga.</p>
+
+      <div class="grid grid-cols-2 gap-2 my-4 bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+        <div>
+          <div class="text-[10px] text-slate-400">Berat Tangkapan</div>
+          <div id="catchFishWeight" class="text-sm font-extrabold text-white">4.25 kg</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-slate-400">Nilai Jual</div>
+          <div id="catchFishPrice" class="text-sm font-extrabold text-amber-400">Rp 85.000</div>
+        </div>
+      </div>
+
+      <button onclick="closeModal('catchModal')" class="btn-game w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold py-3 rounded-xl text-sm">
+        Simpan ke Ember!
+      </button>
+    </div>
+  </div>
+
+  <!-- 7. CUSTOM VISUAL ASSETS MANAGER MODAL -->
+  <div id="assetModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
+            <i class="fa-solid fa-image text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-game text-lg text-white leading-tight">Manajer Aset Visual (PNG / WebP / URL)</h3>
+            <p class="text-xs text-slate-400">Masukkan path folder (mis. <code class="text-sky-300">assets/ikan/arwana.png</code>) atau URL gambar</p>
+          </div>
+        </div>
+        <button onclick="closeModal('assetModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-slate-300 leading-relaxed">
+          <div class="font-bold text-sky-300 mb-1"><i class="fa-solid fa-folder-open mr-1"></i> Struktur Folder Aset yang Disarankan:</div>
+          <code class="block text-[11px] text-slate-400">
+            index.html<br/>
+            └── assets/<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;├── ikan/ (contoh: arwana.png, lele.png, coelacanth.png)<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;├── item/ (contoh: rod_garuda.png, bait_udang.png)<br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;└── scene/ (contoh: bg_empang.png, pemancing.png, dermaga.png, pelampung.png)
+          </code>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Pilih Kategori Aset</label>
+            <select id="assetCategorySelect" onchange="populateAssetTargetSelect()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
+              <option value="fish">Ikan Nusantara</option>
+              <option value="items">Item Toko (Joran/Umpan/Benang/Kail/Pemancing)</option>
+              <option value="scene">Panggung Canvas (Latar/Pemancing/Dermaga)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Pilih Objek Target</label>
+            <select id="assetTargetSelect" onchange="loadSelectedAssetInput()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Path Lokal atau URL Gambar (Kosongkan untuk pakai visual 2.5D bawaan)</label>
+          <div class="flex gap-2">
+            <input id="assetUrlInput" type="text" placeholder="Contoh: assets/ikan/arwana.png atau https://..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500" />
+            <button onclick="saveSingleAsset()" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl">Pasang</button>
+            <button onclick="clearSingleAsset()" class="btn-game bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-3 py-2 rounded-xl">Reset</button>
+          </div>
+        </div>
+
+        <div id="activeAssetsList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. PORTAL TOP UP SALDO MODAL -->
+  <div id="topupModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-slate-900 border border-emerald-500/40 w-full max-w-2xl max-h-[90vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 bg-gradient-to-r from-slate-800 via-slate-800 to-emerald-950 border-b border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-wallet text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-game text-lg text-white leading-tight">Portal Top Up Saldo Game</h3>
+            <p class="text-xs text-slate-400">Isi ulang saldo Rupiah Nusantara secara instan & aman</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="bg-slate-950/90 border border-amber-500/40 px-3 py-1 rounded-xl text-right">
+            <div class="text-[10px] text-slate-400 leading-none">Saldo Saat Ini</div>
+            <div id="topupCurrentBalance" class="text-xs sm:text-sm font-extrabold text-amber-300">Rp 50.000</div>
+          </div>
+          <button onclick="closeModal('topupModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <!-- Step 1: Pilih Paket Nominal -->
+        <div>
+          <div class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 inline-flex items-center justify-center text-[11px]">1</span>
+            Pilih Paket Nominal Top Up
+          </div>
+          <div id="topupPackagesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Step 2: Metode Pembayaran Portal -->
+        <div>
+          <div class="text-xs font-extrabold text-emerald-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 inline-flex items-center justify-center text-[11px]">2</span>
+            Metode Pembayaran Portal
+          </div>
+          <div id="topupMethodsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Step 3: Kode Voucher / Promo Portal -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">
+            <i class="fa-solid fa-ticket text-amber-400 mr-1"></i> Kode Promo Portal (Opsional)
+          </label>
+          <div class="flex gap-2">
+            <input id="topupPromoInput" type="text" placeholder="Ketik kode (coba: NUSANTARA atau SULTAN)" class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white uppercase placeholder-slate-500" />
+            <button onclick="redeemPortalVoucher()" class="btn-game bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs">
+              Klaim Kode
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary & Submit -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] text-slate-400">Ringkasan Transaksi Portal</div>
+            <div id="topupSummaryText" class="text-xs sm:text-sm font-bold text-white mt-0.5">Paket Pemula — Rp 100.000 (QRIS Instan)</div>
+            <div id="topupBonusText" class="text-[11px] text-emerald-400 font-semibold">Bonus: +Rp 10.000 Saldo</div>
+          </div>
+          <button id="confirmTopupBtn" onclick="processPortalTopup()" class="btn-game bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-2.5 px-5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Top Up Sekarang</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script>
+    // ==================== KONFIGURASI ASET VISUAL EKSTERNAL ====================
+    const ASSET_CONFIG = {
+      fish: {},
+      items: {},
+      scene: {
+        bg_empang: '',
+        bg_rawapening: '',
+        bg_toba: '',
+        bg_musi: '',
+        bg_kapuas: '',
+        bg_karimunjawa: '',
+        bg_derawan: '',
+        bg_komodo: '',
+        bg_banda: '',
+        bg_wakatobi: '',
+        bg_rajaampat: '',
+        bg_palung: '',
+        pier: '',
+        fisherman: '',
+        bobber: ''
+      }
+    };
+// ... existing code ... -->
+    // ==================== GAME DATA & INDONESIAN DATABASE ====================
+    const LOCATIONS = [
+      {
+        id: 'empang',
+        name: 'Empang Desa Sunda',
+        region: 'Jawa Barat',
+        unlockCost: 0,
+        desc: 'Kolam pemancingan air tawar pedesaan yang tenang. Cocok untuk pemula.',
+        skyTop: '#38bdf8',
+        skyBottom: '#bae6fd',
+        waterTop: '#0d9488',
+        waterBottom: '#115e59',
+        hillColor: '#15803d',
+        luckBonus: 0
+      },
+      {
+        id: 'rawapening',
+        name: 'Rawa Pening & Waduk Jatiluhur',
+        region: 'Jawa Tengah & Jawa Barat',
+        unlockCost: 15000,
+        desc: 'Perairan rawa luas penuh eceng gondok dengan ikan gabus dan gurame besar.',
+        skyTop: '#0ea5e9',
+        skyBottom: '#e0f2fe',
+        waterTop: '#0f766e',
+        waterBottom: '#134e4a',
+        hillColor: '#166534',
+        luckBonus: 5
+      },
+      {
+        id: 'toba',
+        name: 'Danau Toba',
+        region: 'Sumatera Utara',
+        unlockCost: 35000,
+        desc: 'Danau vulkanik terbesar di Indonesia dengan ikan air tawar berukuran besar.',
+        skyTop: '#0284c7',
+        skyBottom: '#7dd3fc',
+        waterTop: '#0369a1',
+        waterBottom: '#0c4a6e',
+        hillColor: '#166534',
+        luckBonus: 10
+      },
+      {
+        id: 'musi',
+        name: 'Muara Sungai Musi',
+        region: 'Sumatera Selatan',
+        unlockCost: 75000,
+        desc: 'Pertemuan air tawar dan payau di Palembang, sarang ikan belida dan tapah.',
+        skyTop: '#f59e0b',
+        skyBottom: '#fef3c7',
+        waterTop: '#92400e',
+        waterBottom: '#451a03',
+        hillColor: '#15803d',
+        luckBonus: 15
+      },
+      {
+        id: 'kapuas',
+        name: 'Sungai Kapuas & Rawa',
+        region: 'Kalimantan Barat',
+        unlockCost: 120000,
+        desc: 'Sungai terpanjang di Indonesia, rumah bagi ikan purba & Arwana Super Red.',
+        skyTop: '#d97706',
+        skyBottom: '#fde68a',
+        waterTop: '#78350f',
+        waterBottom: '#451a03',
+        hillColor: '#14532d',
+        luckBonus: 20
+      },
+      {
+        id: 'karimunjawa',
+        name: 'Kepulauan Karimunjawa',
+        region: 'Laut Jawa',
+        unlockCost: 190000,
+        desc: 'Gugusan pulau tropis berair jernih dengan beragam ikan karang dan rajungan.',
+        skyTop: '#0284c7',
+        skyBottom: '#bae6fd',
+        waterTop: '#0891b2',
+        waterBottom: '#164e63',
+        hillColor: '#15803d',
+        luckBonus: 25
+      },
+      {
+        id: 'derawan',
+        name: 'Kepulauan Derawan & Maratua',
+        region: 'Kalimantan Timur',
+        unlockCost: 270000,
+        desc: 'Laguna biru memukau tempat berkumpulnya penyu belimbing dan pari manta.',
+        skyTop: '#0ea5e9',
+        skyBottom: '#7dd3fc',
+        waterTop: '#0284c7',
+        waterBottom: '#0c4a6e',
+        hillColor: '#047857',
+        luckBonus: 30
+      },
+      {
+        id: 'banda',
+        name: 'Laut Banda & Pantai Selatan',
+        region: 'Maluku & Samudra Hindia',
+        unlockCost: 350000,
+        desc: 'Laut dalam berarus kuat dengan ikan pelagis raksasa seperti Tuna & Marlin.',
+        skyTop: '#1e3a8a',
+        skyBottom: '#60a5fa',
+        waterTop: '#1d4ed8',
+        waterBottom: '#1e1b4b',
+        hillColor: '#334155',
+        luckBonus: 35
+      },
+      {
+        id: 'komodo',
+        name: 'Selat Komodo & Labuan Bajo',
+        region: 'Nusa Tenggara Timur',
+        unlockCost: 520000,
+        desc: 'Perairan berarus deras eksotis yang mempertemukan predator laut dan arus samudra.',
+        skyTop: '#d97706',
+        skyBottom: '#fed7aa',
+        waterTop: '#0369a1',
+        waterBottom: '#172554',
+        hillColor: '#78350f',
+        luckBonus: 42
+      },
+      {
+        id: 'wakatobi',
+        name: 'Taman Laut Wakatobi',
+        region: 'Sulawesi Tenggara',
+        unlockCost: 700000,
+        desc: 'Jantung segitiga terumbu karang dunia dengan keanekaragaman biota laut tinggi.',
+        skyTop: '#0369a1',
+        skyBottom: '#67e8f9',
+        waterTop: '#0e7490',
+        waterBottom: '#164e63',
+        hillColor: '#065f46',
+        luckBonus: 48
+      },
+      {
+        id: 'rajaampat',
+        name: 'Perairan Raja Ampat & Bunaken',
+        region: 'Papua Barat & Sulawesi',
+        unlockCost: 900000,
+        desc: 'Surga bawah laut Indonesia! Habitat ikan karang eksotis dan Coelacanth purba.',
+        skyTop: '#0ea5e9',
+        skyBottom: '#a5f3fc',
+        waterTop: '#06b6d4',
+        waterBottom: '#164e63',
+        hillColor: '#047857',
+        luckBonus: 55
+      },
+      {
+        id: 'palung',
+        name: 'Palung Laut Sulawesi & Halmahera',
+        region: 'Laut Dalam Nusantara',
+        unlockCost: 1500000,
+        desc: 'Zona laut terdalam paling misterius di Indonesia! Sarang monster laut purba & mitos.',
+        skyTop: '#0f172a',
+        skyBottom: '#334155',
+        waterTop: '#1e1b4b',
+        waterBottom: '#020617',
+        hillColor: '#1e293b',
+        luckBonus: 70
+      }
+    ];
+
+    // Comprehensive Indonesian Fish & Marine Biota Database (42 Species)
+    const FISH_DB = [
+      // BIASA (Common)
+      { id: 'lele', name: 'Ikan Lele Lokal', rarity: 'Biasa', locations: ['empang', 'rawapening', 'musi', 'kapuas'], basePrice: 4500, minW: 0.4, maxW: 2.2, fight: 1, color: '#475569', accent: '#94a3b8', desc: 'Ikan berkumis favorit pecel lele di seluruh Nusantara.' },
+      { id: 'mujair', name: 'Ikan Mujair', rarity: 'Biasa', locations: ['empang', 'rawapening', 'toba'], basePrice: 4000, minW: 0.3, maxW: 1.5, fight: 1, color: '#64748b', accent: '#cbd5e1', desc: 'Ikan air tawar yang mudah beradaptasi di kolam dan danau.' },
+      { id: 'nila', name: 'Ikan Nila Merah', rarity: 'Biasa', locations: ['empang', 'rawapening', 'toba'], basePrice: 5500, minW: 0.5, maxW: 2.5, fight: 1.2, color: '#f97316', accent: '#fdba74', desc: 'Berwarna kemerahan cerah, sering dibudidayakan di Danau Toba.' },
+      { id: 'mas', name: 'Ikan Mas Majalaya', rarity: 'Biasa', locations: ['empang', 'rawapening', 'toba'], basePrice: 7000, minW: 0.8, maxW: 4.0, fight: 1.5, color: '#eab308', accent: '#fef08a', desc: 'Ikan konsumsi populer dengan sisik keemasan yang cantik.' },
+      { id: 'sepat', name: 'Ikan Sepat Rawa', rarity: 'Biasa', locations: ['empang', 'rawapening', 'musi', 'kapuas'], basePrice: 3500, minW: 0.1, maxW: 0.5, fight: 0.8, color: '#0d9488', accent: '#5eead4', desc: 'Ikan kecil penghuni rawa dan persawahan Indonesia.' },
+      { id: 'kembung', name: 'Ikan Kembung Banjar', rarity: 'Biasa', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 6500, minW: 0.3, maxW: 1.0, fight: 1.2, color: '#38bdf8', accent: '#e0f2fe', desc: 'Ikan laut ekonomis yang kaya gizi dan bergerombol di pesisir.' },
+
+      // TIDAK UMUM (Uncommon)
+      { id: 'gurame', name: 'Ikan Gurame Soang', rarity: 'TidakUmum', locations: ['empang', 'rawapening', 'musi', 'kapuas'], basePrice: 14000, minW: 1.2, maxW: 5.5, fight: 2.0, color: '#78716c', accent: '#d6d3d1', desc: 'Raja ikan air tawar untuk hidangan bakar khas Sunda.' },
+      { id: 'patin', name: 'Ikan Patin Sungai', rarity: 'TidakUmum', locations: ['empang', 'rawapening', 'musi', 'kapuas'], basePrice: 13500, minW: 1.5, maxW: 8.0, fight: 2.2, color: '#94a3b8', accent: '#f1f5f9', desc: 'Ikan tanpa sisik dengan daging lembut khas sungai Sumatera & Kalimantan.' },
+      { id: 'gabus', name: 'Ikan Gabus (Kutuk)', rarity: 'TidakUmum', locations: ['empang', 'rawapening', 'musi', 'kapuas'], basePrice: 16000, minW: 0.9, maxW: 4.5, fight: 2.4, color: '#3f6212', accent: '#a3e635', desc: 'Predator rawa bertubuh silindris yang terkenal kaya albumin.' },
+      { id: 'bandeng', name: 'Ikan Bandeng Juwana', rarity: 'TidakUmum', locations: ['musi', 'karimunjawa', 'banda'], basePrice: 15000, minW: 0.8, maxW: 3.5, fight: 2.1, color: '#cbd5e1', accent: '#38bdf8', desc: 'Perenang cepat di perairan payau dan laut pesisir Nusantara.' },
+      { id: 'kakap', name: 'Kakap Merah Nusantara', rarity: 'TidakUmum', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 22000, minW: 1.5, maxW: 9.0, fight: 2.5, color: '#ef4444', accent: '#fca5a5', desc: 'Ikan karang berwarna merah menyala dengan tarikan yang bertenaga.' },
+
+      // LANGKA (Rare)
+      { id: 'baung', name: 'Ikan Baung Kuning', rarity: 'Langka', locations: ['toba', 'musi', 'kapuas'], basePrice: 35000, minW: 2.0, maxW: 10.0, fight: 3.0, color: '#ca8a04', accent: '#fde047', desc: 'Penghuni dasar sungai berarus deras dengan patil tajam.' },
+      { id: 'toman', name: 'Ikan Toman Raksasa', rarity: 'Langka', locations: ['rawapening', 'musi', 'kapuas'], basePrice: 48000, minW: 4.0, maxW: 16.0, fight: 3.6, color: '#1e293b', accent: '#38bdf8', desc: 'Monster predator keluarga gabus dengan corak biru elektrik saat muda.' },
+      { id: 'batak', name: 'Ikan Batak (Ihan)', rarity: 'Langka', locations: ['toba'], basePrice: 55000, minW: 2.5, maxW: 12.0, fight: 3.4, color: '#d97706', accent: '#fef3c7', desc: 'Ikan endemik sakral masyarakat Batak di perairan Danau Toba.' },
+      { id: 'tenggiri', name: 'Tenggiri Papan', rarity: 'Langka', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat', 'palung'], basePrice: 52000, minW: 3.5, maxW: 18.0, fight: 3.5, color: '#0284c7', accent: '#bae6fd', desc: 'Perenang secepat kilat di laut lepas dengan gigi tajam.' },
+      { id: 'kerapu', name: 'Kerapu Macan', rarity: 'Langka', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 60000, minW: 3.0, maxW: 22.0, fight: 3.7, color: '#92400e', accent: '#fbbf24', desc: 'Predator penyergap di terumbu karang Indonesia bagian timur.' },
+
+      // EPIK (Epic)
+      { id: 'belida', name: 'Ikan Belida Sumatera', rarity: 'Epik', locations: ['musi', 'kapuas'], basePrice: 115000, minW: 3.0, maxW: 14.0, fight: 4.2, color: '#64748b', accent: '#e2e8f0', desc: 'Ikan purba berpunggung pisau yang sangat langka dan dilindungi.' },
+      { id: 'tapah', name: 'Ikan Tapah Monster', rarity: 'Epik', locations: ['musi', 'kapuas'], basePrice: 135000, minW: 12.0, maxW: 45.0, fight: 4.6, color: '#334155', accent: '#fb923c', desc: 'Lele raksasa penghuni lubuk terdalam Sungai Kapuas dan Musi.' },
+      { id: 'tuna', name: 'Tuna Sirip Kuning', rarity: 'Epik', locations: ['banda', 'komodo', 'wakatobi', 'palung'], basePrice: 150000, minW: 15.0, maxW: 65.0, fight: 4.8, color: '#1d4ed8', accent: '#facc15', desc: 'Perenang maraton samudra yang menguji kekuatan benang pancing.' },
+      { id: 'napoleon', name: 'Ikan Napoleon Wrasse', rarity: 'Epik', locations: ['derawan', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 180000, minW: 10.0, maxW: 50.0, fight: 4.7, color: '#0d9488', accent: '#34d399', desc: 'Permata terumbu karang Raja Ampat dengan dahi menonjol ikonik.' },
+
+      // LEGENDARIS (Legendary)
+      { id: 'arwana', name: 'Arwana Super Red Kapuas', rarity: 'Legendaris', locations: ['kapuas'], basePrice: 350000, minW: 2.5, maxW: 7.5, fight: 5.3, color: '#dc2626', accent: '#fde047', desc: 'Ikan naga legendaris asli Kalimantan Barat pembawa keberuntungan!' },
+      { id: 'marlin', name: 'Blue Marlin Samudra Hindia', rarity: 'Legendaris', locations: ['banda', 'komodo', 'palung'], basePrice: 420000, minW: 45.0, maxW: 180.0, fight: 5.8, color: '#1e3a8a', accent: '#38bdf8', desc: 'Raja lautan berpedang panjang yang melompat tinggi saat terpancing.' },
+      { id: 'pari_manta', name: 'Pari Manta Karang', rarity: 'Legendaris', locations: ['derawan', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 460000, minW: 60.0, maxW: 220.0, fight: 5.6, color: '#0f172a', accent: '#e2e8f0', desc: 'Raksasa lembut bersayap lebar yang melayang anggun di Raja Ampat.' },
+
+      // MITOS / SANGAT LANGKA (Mythic / Ultra Rare)
+      { id: 'coelacanth', name: 'Raja Laut (Coelacanth Sulawesi)', rarity: 'Mitos', locations: ['rajaampat', 'banda', 'palung'], basePrice: 1250000, minW: 35.0, maxW: 95.0, fight: 6.5, color: '#312e81', accent: '#facc15', desc: 'FOSIL HIDUP! Ikan purba dari zaman dinosaurus yang ditemukan kembali di perairan Sulawesi Utara.' },
+
+      // HEWAN LAUT INDONESIA SELAIN IKAN (18 SPESIES)
+      { id: 'udang_windu', name: 'Udang Windu Pesisir', rarity: 'Biasa', locations: ['musi', 'karimunjawa', 'banda'], basePrice: 5000, minW: 0.1, maxW: 0.4, fight: 0.9, color: '#ea580c', accent: '#fed7aa', desc: 'Udang laut berukuran besar yang banyak hidup di perairan pesisir Nusantara.' },
+      { id: 'rajungan', name: 'Rajungan Biru', rarity: 'Biasa', locations: ['karimunjawa', 'derawan', 'banda', 'wakatobi', 'rajaampat'], basePrice: 7500, minW: 0.2, maxW: 0.8, fight: 1.3, color: '#0284c7', accent: '#bae6fd', desc: 'Kepiting perenang bercangkang corak biru cerah penghuni perairan dangkal.' },
+      { id: 'cumi_karang', name: 'Cumi-Cumi Karang', rarity: 'Biasa', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 8500, minW: 0.3, maxW: 1.5, fight: 1.4, color: '#e11d48', accent: '#fecdd3', desc: 'Moluska laut cerdas yang menyemprotkan tinta saat terancam.' },
+      { id: 'kerang_hijau', name: 'Kerang Hijau Nusantara', rarity: 'Biasa', locations: ['karimunjawa', 'banda'], basePrice: 3000, minW: 0.1, maxW: 0.3, fight: 0.6, color: '#15803d', accent: '#86efac', desc: 'Kerang pesisir bercangkang hijau zamrud yang menempel di karang dan tiang dermaga.' },
+      { id: 'kepiting_bakau', name: 'Kepiting Bakau Papua', rarity: 'TidakUmum', locations: ['musi', 'derawan', 'rajaampat'], basePrice: 18000, minW: 0.8, maxW: 2.5, fight: 2.3, color: '#713f12', accent: '#d97706', desc: 'Kepiting bercapit super kuat penghuni hutan mangrove pesisir Papua.' },
+      { id: 'sotong', name: 'Sotong Besar (Cuttlefish)', rarity: 'TidakUmum', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 19500, minW: 1.0, maxW: 4.0, fight: 2.2, color: '#6d28d9', accent: '#ddd6fe', desc: 'Kerabat cumi dengan sirip bergelombang yang mampu mengubah warna kulit seketika.' },
+      { id: 'gurita_karang', name: 'Gurita Karang', rarity: 'TidakUmum', locations: ['karimunjawa', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 24000, minW: 1.5, maxW: 6.0, fight: 2.6, color: '#b45309', accent: '#fde68a', desc: 'Delapan lengan bertenaga isap tinggi yang bersembunyi di celah terumbu karang.' },
+      { id: 'lobster_pasir', name: 'Lobster Pasir', rarity: 'TidakUmum', locations: ['karimunjawa', 'banda', 'komodo'], basePrice: 28000, minW: 0.6, maxW: 2.2, fight: 2.4, color: '#9a3412', accent: '#fdba74', desc: 'Udang karang berantena panjang penghuni dasar laut berpasir Pantai Selatan.' },
+      { id: 'lobster_mutiara', name: 'Lobster Mutiara Timur', rarity: 'Langka', locations: ['derawan', 'komodo', 'wakatobi', 'rajaampat', 'banda'], basePrice: 65000, minW: 1.2, maxW: 4.5, fight: 3.4, color: '#0f766e', accent: '#5eead4', desc: 'Lobster hias & konsumsi bernilai tinggi dengan cangkang berpola bintik mutiara.' },
+      { id: 'belangkas', name: 'Belangkas (Kepiting Tapal Kuda)', rarity: 'Langka', locations: ['musi', 'karimunjawa', 'banda'], basePrice: 50000, minW: 1.5, maxW: 4.0, fight: 3.1, color: '#78350f', accent: '#d6d3d1', desc: 'Fosil hidup bercangkang keras mirip tapal kuda dengan ekor runcing panjang.' },
+      { id: 'teripang_pasir', name: 'Teripang Pasir Emas', rarity: 'Langka', locations: ['derawan', 'wakatobi', 'rajaampat'], basePrice: 45000, minW: 0.5, maxW: 2.0, fight: 2.8, color: '#a16207', accent: '#fef08a', desc: 'Biota dasar laut bertekstur lunak yang sangat dicari di perairan Indonesia Timur.' },
+      { id: 'nautilus', name: 'Nautilus Berongga (Purba)', rarity: 'Epik', locations: ['banda', 'wakatobi', 'rajaampat', 'palung'], basePrice: 160000, minW: 0.8, maxW: 1.8, fight: 4.1, color: '#c2410c', accent: '#fef3c7', desc: 'Moluska purba bercangkang spiral alami penghuni lereng terumbu laut dalam.' },
+      { id: 'kepiting_kenari', name: 'Kepiting Kenari (Coconut Crab)', rarity: 'Epik', locations: ['derawan', 'wakatobi', 'rajaampat'], basePrice: 175000, minW: 2.0, maxW: 4.5, fight: 4.5, color: '#1e3a8a', accent: '#fb923c', desc: 'Arthropoda darat-pesisir terbesar di dunia yang mampu memecahkan buah kelapa!' },
+      { id: 'mimic_octopus', name: 'Gurita Mimik Sulawesi', rarity: 'Epik', locations: ['wakatobi', 'rajaampat'], basePrice: 190000, minW: 0.5, maxW: 1.5, fight: 4.4, color: '#1e293b', accent: '#f8fafc', desc: 'Gurita endemik Sulawesi yang sanggup meniru bentuk ular laut dan ikan lepu.' },
+      { id: 'kima_raksasa', name: 'Kima Raksasa (Giant Clam)', rarity: 'Legendaris', locations: ['derawan', 'wakatobi', 'rajaampat'], basePrice: 380000, minW: 40.0, maxW: 150.0, fight: 5.4, color: '#0369a1', accent: '#34d399', desc: 'Kerang raksasa berbibir biru-zamrud bercahaya di taman laut Raja Ampat.' },
+      { id: 'penyu_belimbing', name: 'Penyu Belimbing Papua', rarity: 'Legendaris', locations: ['derawan', 'komodo', 'rajaampat', 'banda'], basePrice: 480000, minW: 120.0, maxW: 350.0, fight: 5.7, color: '#0f172a', accent: '#38bdf8', desc: 'Penyu terbesar di dunia yang bertelur di pesisir Kepala Burung Papua.' },
+      { id: 'giant_squid', name: 'Cumi-Cumi Raksasa Palung Banda', rarity: 'Mitos', locations: ['banda', 'palung'], basePrice: 1350000, minW: 90.0, maxW: 275.0, fight: 6.6, color: '#881337', accent: '#fde047', desc: 'MONSTER LAUT DALAM! Penghuni misterius palung terdalam Laut Banda.' },
+      { id: 'dugong', name: 'Duyung Keramat Nusantara (Dugong)', rarity: 'Mitos', locations: ['derawan', 'wakatobi', 'rajaampat'], basePrice: 1500000, minW: 150.0, maxW: 320.0, fight: 6.4, color: '#475569', accent: '#fef08a', desc: 'Mamalia laut langka pemakan lamun yang dikeramatkan masyarakat pesisir Timur.' },
+
+      // KOLEKSI TAMBAHAN NUSANTARA (58 SPESIES -> GENAP 100 SPESIES AWAL)
+      // BIASA (14 Spesies)
+      { id: 'wader', name: 'Ikan Wader Pari', rarity: 'Biasa', locations: ['empang', 'rawapening', 'toba'], basePrice: 3200, minW: 0.05, maxW: 0.25, fight: 0.7, color: '#94a3b8', accent: '#fef08a', desc: 'Ikan kecil lincah penghuni sungai jernih dan parit pedesaan Jawa.' },
+      { id: 'betok', name: 'Ikan Betok (Papuyu)', rarity: 'Biasa', locations: ['empang', 'rawapening', 'musi', 'kapuas'], basePrice: 5200, minW: 0.2, maxW: 0.8, fight: 1.3, color: '#3f6212', accent: '#bef264', desc: 'Ikan tangguh khas rawa Kalimantan yang mampu bertahan hidup di lumpur.' },
+      { id: 'tambakan', name: 'Ikan Tambakan (Biawan)', rarity: 'Biasa', locations: ['empang', 'rawapening', 'musi', 'kapuas'], basePrice: 6000, minW: 0.4, maxW: 1.4, fight: 1.2, color: '#d97706', accent: '#fef3c7', desc: 'Ikan rawa berbibir tebal yang sering mengeluarkan bunyi unik saat ditangkap.' },
+      { id: 'nilem', name: 'Ikan Nilem (Melem)', rarity: 'Biasa', locations: ['empang', 'rawapening'], basePrice: 5800, minW: 0.3, maxW: 1.2, fight: 1.1, color: '#64748b', accent: '#cbd5e1', desc: 'Ikan endemik sungai-sungai Jawa Barat pemakan lumut batu.' },
+      { id: 'tawes', name: 'Ikan Tawes Sungai', rarity: 'Biasa', locations: ['empang', 'rawapening', 'musi'], basePrice: 6800, minW: 0.5, maxW: 2.2, fight: 1.4, color: '#cbd5e1', accent: '#f8fafc', desc: 'Ikan sisik perak mengkilap yang menyukai aliran sungai beroksigen tinggi.' },
+      { id: 'selar', name: 'Ikan Selar Kuning', rarity: 'Biasa', locations: ['karimunjawa', 'derawan', 'banda', 'wakatobi'], basePrice: 6200, minW: 0.2, maxW: 0.7, fight: 1.1, color: '#0284c7', accent: '#facc15', desc: 'Ikan pesisir bergaris kuning cerah sepanjang sisi tubuhnya.' },
+      { id: 'tembang', name: 'Ikan Tembang Pesisir', rarity: 'Biasa', locations: ['karimunjawa', 'banda', 'komodo'], basePrice: 4800, minW: 0.15, maxW: 0.5, fight: 0.9, color: '#38bdf8', accent: '#e0f2fe', desc: 'Ikan kecil bergerombol di perairan dangkal yang menjadi mangsa predator laut.' },
+      { id: 'layang', name: 'Ikan Layang Deles', rarity: 'Biasa', locations: ['karimunjawa', 'derawan', 'banda', 'wakatobi', 'rajaampat'], basePrice: 6500, minW: 0.25, maxW: 0.8, fight: 1.2, color: '#0ea5e9', accent: '#bae6fd', desc: 'Perenang cepat di laut terbuka dengan ekor bercabang ramping.' },
+      { id: 'teri_nasi', name: 'Ikan Teri Nasi Medan', rarity: 'Biasa', locations: ['musi', 'karimunjawa'], basePrice: 3800, minW: 0.05, maxW: 0.15, fight: 0.5, color: '#f8fafc', accent: '#bae6fd', desc: 'Ikan mungil bening bernilai ekonomis tinggi dari perairan Sumatera.' },
+      { id: 'belanak', name: 'Ikan Belanak Muara', rarity: 'Biasa', locations: ['musi', 'karimunjawa', 'derawan'], basePrice: 7200, minW: 0.4, maxW: 1.8, fight: 1.4, color: '#94a3b8', accent: '#e2e8f0', desc: 'Ikan lincah di muara sungai yang sering melompat di permukaan air.' },
+      { id: 'kuro', name: 'Ikan Senangin (Kuro)', rarity: 'Biasa', locations: ['musi', 'karimunjawa', 'banda'], basePrice: 8800, minW: 0.6, maxW: 2.5, fight: 1.5, color: '#d97706', accent: '#fde68a', desc: 'Ikan muara bersungut halus di bawah sirip dada yang berdaging gurih.' },
+      { id: 'keong_macan', name: 'Keong Macan Laut', rarity: 'Biasa', locations: ['karimunjawa', 'derawan', 'wakatobi'], basePrice: 5500, minW: 0.1, maxW: 0.4, fight: 0.7, color: '#b45309', accent: '#fef3c7', desc: 'Siput laut bercangkang corak totol cokelat mirip motif bulu macan.' },
+      { id: 'bulu_babi', name: 'Bulu Babi Karang', rarity: 'Biasa', locations: ['karimunjawa', 'derawan', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 6400, minW: 0.2, maxW: 0.7, fight: 0.8, color: '#1e1b4b', accent: '#818cf8', desc: 'Biota bulat berduri tajam penghuni padang lamun dan terumbu dangkal.' },
+      { id: 'bintang_laut', name: 'Bintang Laut Biru Nusantara', rarity: 'Biasa', locations: ['karimunjawa', 'derawan', 'wakatobi', 'rajaampat'], basePrice: 7800, minW: 0.2, maxW: 0.6, fight: 0.7, color: '#2563eb', accent: '#93c5fd', desc: 'Echinodermata berwarna biru kobalt cerah yang menghiasi pasir putih karang.' },
+
+      // TIDAK UMUM (14 Spesies)
+      { id: 'bawal_hitam', name: 'Ikan Bawal Hitam', rarity: 'TidakUmum', locations: ['musi', 'karimunjawa', 'banda'], basePrice: 21000, minW: 1.0, maxW: 4.5, fight: 2.3, color: '#334155', accent: '#94a3b8', desc: 'Ikan pipih lebar dengan sirip memanjang yang terkenal kelezatannya.' },
+      { id: 'bawal_putih', name: 'Ikan Bawal Putih', rarity: 'TidakUmum', locations: ['karimunjawa', 'derawan', 'banda'], basePrice: 26000, minW: 0.8, maxW: 3.8, fight: 2.2, color: '#e2e8f0', accent: '#ffffff', desc: 'Bawal berharga tinggi dengan kilau perak halus khas Laut Jawa.' },
+      { id: 'tongkol', name: 'Ikan Tongkol Komo', rarity: 'TidakUmum', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi'], basePrice: 17500, minW: 1.5, maxW: 6.5, fight: 2.5, color: '#1e3a8a', accent: '#60a5fa', desc: 'Kerabat tuna berukuran sedang yang berburu dalam kawanan besar.' },
+      { id: 'cakalang', name: 'Ikan Cakalang Sulawesi', rarity: 'TidakUmum', locations: ['derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 20500, minW: 2.0, maxW: 9.0, fight: 2.7, color: '#0369a1', accent: '#bae6fd', desc: 'Ikan ikonik perairan Sulawesi dan Maluku dengan garis gelap di perutnya.' },
+      { id: 'baronang', name: 'Ikan Baronang Lingkis', rarity: 'TidakUmum', locations: ['karimunjawa', 'derawan', 'wakatobi', 'rajaampat'], basePrice: 18500, minW: 0.6, maxW: 2.5, fight: 2.1, color: '#65a30d', accent: '#fef08a', desc: 'Ikan pemakan lamun dengan duri sirip berbisa ringan dan tarikan gesit.' },
+      { id: 'ekor_kuning', name: 'Ikan Ekor Kuning', rarity: 'TidakUmum', locations: ['karimunjawa', 'derawan', 'wakatobi', 'rajaampat'], basePrice: 19000, minW: 0.8, maxW: 3.2, fight: 2.0, color: '#0284c7', accent: '#facc15', desc: 'Ikan karang cantik berwarna biru terang dengan ekor kuning keemasan.' },
+      { id: 'manyung', name: 'Ikan Manyung Jambal', rarity: 'TidakUmum', locations: ['musi', 'karimunjawa', 'banda'], basePrice: 17000, minW: 2.0, maxW: 10.0, fight: 2.4, color: '#78716c', accent: '#d6d3d1', desc: 'Lele laut penghuni perairan berlumpur yang terkenal sebagai bahan jambal roti.' },
+      { id: 'sembilang', name: 'Ikan Sembilang Karang', rarity: 'TidakUmum', locations: ['musi', 'karimunjawa', 'derawan'], basePrice: 16500, minW: 0.8, maxW: 3.5, fight: 2.3, color: '#451a03', accent: '#d97706', desc: 'Ikan berkumis mirip lele dengan ekor meruncing dan patil tajam.' },
+      { id: 'lumi_lumi', name: 'Ikan Lumi-Lumi (Nomei)', rarity: 'TidakUmum', locations: ['musi', 'derawan', 'banda'], basePrice: 15500, minW: 0.4, maxW: 1.5, fight: 1.8, color: '#cbd5e1', accent: '#f1f5f9', desc: 'Ikan bertubuh lunak semi-transparan khas pesisir Tarakan dan Kalimantan.' },
+      { id: 'julung_julung', name: 'Ikan Julung-Julung', rarity: 'TidakUmum', locations: ['rawapening', 'toba', 'karimunjawa', 'wakatobi'], basePrice: 14500, minW: 0.2, maxW: 0.9, fight: 1.9, color: '#0d9488', accent: '#99f6e4', desc: 'Ikan bermoncong runcing panjang yang berenang tepat di bawah permukaan air.' },
+      { id: 'sumpit', name: 'Ikan Sumpit (Archerfish)', rarity: 'TidakUmum', locations: ['musi', 'kapuas', 'derawan'], basePrice: 23000, minW: 0.3, maxW: 1.2, fight: 2.0, color: '#eab308', accent: '#1e293b', desc: 'Penembak jitu rawa bakau yang menyemburkan air untuk menjatuhkan serangga.' },
+      { id: 'belut_sawah', name: 'Belut Sawah Raksasa', rarity: 'TidakUmum', locations: ['empang', 'rawapening', 'musi'], basePrice: 16000, minW: 0.5, maxW: 2.4, fight: 2.2, color: '#713f12', accent: '#eab308', desc: 'Ikan bertubuh licin memanjang penghuni lumpur persawahan dan rawa.' },
+      { id: 'udang_galah', name: 'Udang Galah Sungai', rarity: 'TidakUmum', locations: ['musi', 'kapuas'], basePrice: 27000, minW: 0.2, maxW: 0.7, fight: 2.1, color: '#0369a1', accent: '#38bdf8', desc: 'Udang air tawar raksasa dengan capit panjang berwarna biru tua.' },
+      { id: 'ubur_ubur', name: 'Ubur-Ubur Kakaban', rarity: 'TidakUmum', locations: ['derawan', 'rajaampat'], basePrice: 22500, minW: 0.3, maxW: 1.5, fight: 1.7, color: '#f97316', accent: '#fed7aa', desc: 'Ubur-ubur unik tak menyengat dari danau purba Kepulauan Derawan.' },
+
+      // LANGKA (12 Spesies)
+      { id: 'barramundi', name: 'Kakap Putih (Barramundi)', rarity: 'Langka', locations: ['musi', 'kapuas', 'derawan', 'komodo'], basePrice: 58000, minW: 4.0, maxW: 24.0, fight: 3.6, color: '#64748b', accent: '#f8fafc', desc: 'Predator muara ganas yang terkenal dengan lompatan akrobatik saat terpancing.' },
+      { id: 'kuwe_gerong', name: 'Ikan Kuwe Gerong (GT)', rarity: 'Langka', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 68000, minW: 6.0, maxW: 35.0, fight: 3.9, color: '#475569', accent: '#38bdf8', desc: 'Giant Trevally petarung sejati terumbu karang dengan tenaga tarik luar biasa.' },
+      { id: 'lemadang', name: 'Ikan Lemadang (Mahi-Mahi)', rarity: 'Langka', locations: ['banda', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 62000, minW: 4.5, maxW: 22.0, fight: 3.7, color: '#10b981', accent: '#facc15', desc: 'Ikan samudra berwarna hijau-emas menyala yang sangat gesit.' },
+      { id: 'barakuda', name: 'Ikan Alu-Alu (Barakuda)', rarity: 'Langka', locations: ['karimunjawa', 'derawan', 'banda', 'komodo', 'wakatobi'], basePrice: 54000, minW: 4.0, maxW: 20.0, fight: 3.5, color: '#334155', accent: '#cbd5e1', desc: 'Predator bertubuh torpedo dengan deretan gigi taring tajam.' },
+      { id: 'jelawat', name: 'Ikan Jelawat Kalimantan', rarity: 'Langka', locations: ['musi', 'kapuas'], basePrice: 64000, minW: 2.5, maxW: 11.0, fight: 3.3, color: '#dc2626', accent: '#fde047', desc: 'Ikan sungai bernilai tinggi dengan sirip merah cerah kebanggaan Borneo.' },
+      { id: 'semah', name: 'Ikan Semah (Dewa Sungai)', rarity: 'Langka', locations: ['toba', 'musi', 'kapuas'], basePrice: 72000, minW: 3.0, maxW: 15.0, fight: 3.8, color: '#b45309', accent: '#fef08a', desc: 'Ikan keramat berarus deras yang sangat sulit ditaklukkan pemancing sungai.' },
+      { id: 'sidat', name: 'Ikan Sidat Raksasa (Moa)', rarity: 'Langka', locations: ['rawapening', 'toba', 'musi', 'banda'], basePrice: 66000, minW: 3.5, maxW: 16.0, fight: 3.7, color: '#1e293b', accent: '#94a3b8', desc: 'Belut bertelinga yang bermigrasi ribuan kilometer dari sungai ke laut dalam.' },
+      { id: 'cupang_andrao', name: 'Cupang Alam (Channa Andrao)', rarity: 'Langka', locations: ['kapuas'], basePrice: 59000, minW: 0.15, maxW: 0.6, fight: 2.9, color: '#1d4ed8', accent: '#f43f5e', desc: 'Gabus hias mini endemik Kalimantan bersirip biru elektrik eksotis.' },
+      { id: 'lepu_ayam', name: 'Ikan Lepu Ayam (Lionfish)', rarity: 'Langka', locations: ['karimunjawa', 'derawan', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 56000, minW: 0.5, maxW: 1.8, fight: 3.0, color: '#be123c', accent: '#fef3c7', desc: 'Ikan karang mempesona dengan sirip menjuntai mirip surai singa.' },
+      { id: 'kuda_laut', name: 'Kuda Laut Raja Ampat', rarity: 'Langka', locations: ['derawan', 'wakatobi', 'rajaampat'], basePrice: 61000, minW: 0.05, maxW: 0.3, fight: 2.5, color: '#eab308', accent: '#fef08a', desc: 'Ikan unik berkepala kuda yang berenang tegak di antara padang lamun.' },
+      { id: 'ikan_badut', name: 'Ikan Giru (Clownfish)', rarity: 'Langka', locations: ['karimunjawa', 'derawan', 'wakatobi', 'rajaampat'], basePrice: 49000, minW: 0.05, maxW: 0.25, fight: 2.4, color: '#f97316', accent: '#ffffff', desc: 'Ikan oranye belang putih yang bersimbiosis dengan anemon laut.' },
+      { id: 'pari_kembang', name: 'Pari Kembang Tutul Biru', rarity: 'Langka', locations: ['karimunjawa', 'derawan', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 63000, minW: 2.0, maxW: 10.0, fight: 3.4, color: '#ca8a04', accent: '#38bdf8', desc: 'Pari karang cantik bertotol biru neon terang di dasar pasir laut.' },
+
+      // EPIK (10 Spesies)
+      { id: 'hiu_karang', name: 'Hiu Karang Sirip Hitam', rarity: 'Epik', locations: ['derawan', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 165000, minW: 15.0, maxW: 55.0, fight: 4.7, color: '#475569', accent: '#0f172a', desc: 'Penjaga terumbu karang gesit dengan ujung sirip berwarna hitam tegas.' },
+      { id: 'hiu_berjalan', name: 'Hiu Berjalan Halmahera', rarity: 'Epik', locations: ['rajaampat', 'palung'], basePrice: 195000, minW: 2.0, maxW: 8.0, fight: 4.3, color: '#78350f', accent: '#fde68a', desc: 'Hiu endemik Indonesia Timur yang menggunakan siripnya untuk berjalan di dasar karang!' },
+      { id: 'kerapu_kertang', name: 'Kerapu Kertang Raksasa', rarity: 'Epik', locations: ['banda', 'komodo', 'wakatobi', 'rajaampat', 'palung'], basePrice: 185000, minW: 30.0, maxW: 120.0, fight: 4.9, color: '#713f12', accent: '#facc15', desc: 'Raja terumbu karang bertubuh masif yang sanggup menelan mangsa besar.' },
+      { id: 'dogtooth_tuna', name: 'Tuna Gigi Anjing', rarity: 'Epik', locations: ['banda', 'komodo', 'wakatobi', 'palung'], basePrice: 175000, minW: 18.0, maxW: 75.0, fight: 4.9, color: '#1e40af', accent: '#e2e8f0', desc: 'Predator dinding karang bertaring tajam dengan tarikan brutal ke dasar laut.' },
+      { id: 'layaran', name: 'Ikan Layaran (Sailfish)', rarity: 'Epik', locations: ['banda', 'komodo', 'wakatobi'], basePrice: 170000, minW: 20.0, maxW: 70.0, fight: 4.8, color: '#0284c7', accent: '#38bdf8', desc: 'Ikan tercepat di samudra dengan sirip punggung lebar menyerupai layar.' },
+      { id: 'ikan_mandarin', name: 'Ikan Mandarin Lembeh', rarity: 'Epik', locations: ['wakatobi', 'rajaampat'], basePrice: 168000, minW: 0.05, maxW: 0.2, fight: 4.0, color: '#2563eb', accent: '#f97316', desc: 'Permata tersembunyi Selat Lembeh dengan corak batik warna-warni memukau.' },
+      { id: 'ikan_kakatua', name: 'Ikan Kakatua Kepala Benjol', rarity: 'Epik', locations: ['derawan', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 155000, minW: 12.0, maxW: 46.0, fight: 4.5, color: '#059669', accent: '#6ee7b7', desc: 'Pemakan karang raksasa yang berperan penting menjaga ekosistem pasir putih.' },
+      { id: 'belut_moray', name: 'Belut Moray Raksasa', rarity: 'Epik', locations: ['komodo', 'wakatobi', 'rajaampat', 'palung'], basePrice: 162000, minW: 8.0, maxW: 30.0, fight: 4.6, color: '#3f6212', accent: '#fef08a', desc: 'Penghuni celah batu karang berrahang ganda yang sangat kuat.' },
+      { id: 'pari_elang', name: 'Pari Elang Tutul Putih', rarity: 'Epik', locations: ['derawan', 'komodo', 'wakatobi', 'rajaampat'], basePrice: 178000, minW: 25.0, maxW: 90.0, fight: 4.7, color: '#1e1b4b', accent: '#f8fafc', desc: 'Pari anggun bermoncong mirip paruh burung dengan bintik putih simetris.' },
+      { id: 'ikan_buntal', name: 'Buntal Landak Raksasa', rarity: 'Epik', locations: ['karimunjawa', 'derawan', 'wakatobi', 'rajaampat'], basePrice: 152000, minW: 2.0, maxW: 7.5, fight: 4.2, color: '#ca8a04', accent: '#fef9c3', desc: 'Mampu menggembungkan tubuhnya seperti bola berduri saat merasa terancam.' },
+
+      // LEGENDARIS (5 Spesies)
+      { id: 'mola_mola', name: 'Ikan Mola-Mola Nusa Penida', rarity: 'Legendaris', locations: ['komodo', 'banda', 'palung'], basePrice: 440000, minW: 150.0, maxW: 600.0, fight: 5.7, color: '#64748b', accent: '#bae6fd', desc: 'Ikan bertulang sejati terberat di dunia yang muncul di perairan dalam Bali & NTT.' },
+      { id: 'hiu_martil', name: 'Hiu Martil Besar Laut Banda', rarity: 'Legendaris', locations: ['banda', 'komodo', 'palung'], basePrice: 450000, minW: 80.0, maxW: 320.0, fight: 5.9, color: '#334155', accent: '#e2e8f0', desc: 'Predator puncak berkepala palu ikonik yang berpatroli di arus dalam Laut Banda.' },
+      { id: 'hiu_gergaji', name: 'Hiu Gergaji Sentani (Purba)', rarity: 'Legendaris', locations: ['kapuas', 'rajaampat'], basePrice: 490000, minW: 70.0, maxW: 280.0, fight: 5.8, color: '#78350f', accent: '#fde68a', desc: 'Ikan purba bermoncong gergaji yang melegenda di Danau Sentani Papua.' },
+      { id: 'pesut_mahakam', name: 'Pesut Mahakam Keramat', rarity: 'Legendaris', locations: ['kapuas'], basePrice: 470000, minW: 65.0, maxW: 160.0, fight: 5.5, color: '#475569', accent: '#bae6fd', desc: 'Mamalia air tawar langka kebanggaan Kalimantan yang sangat dilindungi.' },
+      { id: 'oarfish', name: 'Ikan Pita Raksasa (Oarfish)', rarity: 'Legendaris', locations: ['banda', 'palung'], basePrice: 510000, minW: 50.0, maxW: 200.0, fight: 5.9, color: '#e2e8f0', accent: '#ef4444', desc: 'Ikan bertubuh pita perak sepanjang belasan meter penghuni laut dalam.' },
+
+      // MITOS / SANGAT LANGKA (3 Spesies)
+      { id: 'hiu_paus', name: 'Hiu Paus Cenderawasih', rarity: 'Mitos', locations: ['rajaampat', 'derawan', 'palung'], basePrice: 1450000, minW: 500.0, maxW: 1500.0, fight: 6.7, color: '#1e3a8a', accent: '#f8fafc', desc: 'RAKSASA LEMBUT SAMUDRA! Ikan terbesar di dunia berpola bintang di Teluk Cenderawasih.' },
+      { id: 'megamouth', name: 'Hiu Bermulut Besar Palung', rarity: 'Mitos', locations: ['palung'], basePrice: 1600000, minW: 300.0, maxW: 950.0, fight: 6.8, color: '#0f172a', accent: '#38bdf8', desc: 'SPESIES PALING MISTERIUS! Hiu laut dalam super langka yang menghuni Palung Sulawesi.' },
+      { id: 'naga_laut', name: 'Naga Laut Baruna Nusantara', rarity: 'Mitos', locations: ['palung', 'rajaampat'], basePrice: 2000000, minW: 200.0, maxW: 800.0, fight: 7.0, color: '#b91c1c', accent: '#facc15', desc: 'MAKHLUK MITOLOGI NUSANTARA! Penjaga harta karun terdalam samudra Indonesia.' }
+    ];
+
+    // Shop Equipment & Character Data
+    const SHOP_DATA = {
+      rods: [
+        { id: 'rod_bambu', name: 'Joran Bambu Cendani', power: 1.0, luck: 0, price: 0, color: '#a16207', accent: '#fde047', desc: 'Joran bambu tradisional ringan untuk kolam desa.' },
+        { id: 'rod_rotan', name: 'Joran Rotan Kalimantan', power: 1.25, luck: 3, price: 12000, color: '#b45309', accent: '#fed7aa', desc: 'Lentur dan ulet menahan sentakan ikan sungai.' },
+        { id: 'rod_nibung', name: 'Joran Kayu Nibung Riau', power: 1.45, luck: 5, price: 24000, color: '#78350f', accent: '#fbbf24', desc: 'Serat kayu nibung pesisir yang tahan air payau.' },
+        { id: 'rod_fiber', name: 'Joran Fiber Nusantara', power: 1.7, luck: 8, price: 45000, color: '#0284c7', accent: '#bae6fd', desc: 'Joran fiberglass modern lebih kuat menarik ikan sedang.' },
+        { id: 'rod_pinang', name: 'Joran Batang Pinang Jambi', power: 1.95, luck: 11, price: 75000, color: '#15803d', accent: '#bbf7d0', desc: 'Ringan namun sangat responsif saat ikan menyambar umpan.' },
+        { id: 'rod_grafit', name: 'Joran Grafit Danau Toba', power: 2.25, luck: 14, price: 115000, color: '#334155', accent: '#38bdf8', desc: 'Konstruksi grafit presisi untuk tarikan perairan dalam.' },
+        { id: 'rod_ulin', name: 'Joran Kayu Ulin Borneo', power: 2.6, luck: 18, price: 165000, color: '#451a03', accent: '#f59e0b', desc: 'Kayu besi Kalimantan yang nyaris mustahil patah.' },
+        { id: 'rod_karbon', name: 'Joran Karbon Krakatau', power: 3.0, luck: 22, price: 230000, color: '#dc2626', accent: '#fca5a5', desc: 'Ringan dan kokoh menghadapi arus deras sungai besar.' },
+        { id: 'rod_komodo', name: 'Joran Komposit Komodo', power: 3.45, luck: 26, price: 320000, color: '#166534', accent: '#86efac', desc: 'Daya ungkit tinggi khusus menaklukkan predator karang.' },
+        { id: 'rod_pinisi', name: 'Joran Layar Pinisi Bugis', power: 3.9, luck: 30, price: 450000, color: '#1e3a8a', accent: '#93c5fd', desc: 'Terinspirasi ketangguhan pelaut Bugis mengarungi samudra.' },
+        { id: 'rod_keris', name: 'Joran Pamor Keris Mataram', power: 4.4, luck: 35, price: 620000, color: '#581c87', accent: '#e9d5ff', desc: 'Berpamor logam meteorit dengan aura wibawa penakluk ikan.' },
+        { id: 'rod_samudra', name: 'Joran Pusaka Samudra', power: 4.9, luck: 40, price: 850000, color: '#0e7490', accent: '#67e8f9', desc: 'Ditempa untuk menahan hentakan tuna dan marlin samudra.' },
+        { id: 'rod_baruna', name: 'Joran Trisula Dewa Baruna', power: 5.5, luck: 46, price: 1200000, color: '#1d4ed8', accent: '#fde047', desc: 'Senjata penguasa lautan Nusantara pemanggil ikan legendaris.' },
+        { id: 'rod_garuda', name: 'Joran Sakti Garuda Emas', power: 6.2, luck: 52, price: 1650000, color: '#d97706', accent: '#fef08a', desc: 'Joran keramat berbalut emas murni penarik ikan mitos!' },
+        { id: 'rod_basuki', name: 'Joran Naga Basuki Nusantara', power: 7.0, luck: 60, price: 2400000, color: '#991b1b', accent: '#facc15', desc: 'Mahakarya tertinggi dunia pancing dengan kekuatan naga purba.' }
+      ],
+      baits: [
+        { id: 'bait_pelet', name: 'Pelet Ikan (Gratis)', luck: 0, biteSpeed: 1.0, price: 0, infinite: true, color: '#a16207', accent: '#fde68a', desc: 'Umpan standar tak terbatas untuk semua ikan dasar.' },
+        { id: 'bait_lumut', name: 'Lumut Hijau Sawah', luck: 5, biteSpeed: 1.15, price: 1500, qty: 15, color: '#15803d', accent: '#86efac', desc: 'Sangat disukai nila, mujair, gurame, dan tawes.' },
+        { id: 'bait_dedak', name: 'Adonan Dedak & Pandan', luck: 8, biteSpeed: 1.25, price: 3000, qty: 15, color: '#65a30d', accent: '#fef08a', desc: 'Aroma harum pandan mengundang ikan dari kejauhan.' },
+        { id: 'bait_cacing', name: 'Cacing Tanah Merah', luck: 12, biteSpeed: 1.35, price: 5000, qty: 12, color: '#be123c', accent: '#fda4af', desc: 'Umpan alami favorit lele, baung, patin, dan sidat.' },
+        { id: 'bait_kroto', name: 'Kroto Semut Rangrang', luck: 16, biteSpeed: 1.45, price: 8500, qty: 12, color: '#ea580c', accent: '#fed7aa', desc: 'Umpan juara lomba galatama air tawar Nusantara.' },
+        { id: 'bait_jangkrik', name: 'Jangkrik Kalung Kering', luck: 20, biteSpeed: 1.5, price: 12000, qty: 10, color: '#92400e', accent: '#fcd34d', desc: 'Memicu insting menyambar ikan gabus, toman, dan tapah.' },
+        { id: 'bait_belut', name: 'Potongan Belut Sawah', luck: 25, biteSpeed: 1.6, price: 18000, qty: 10, color: '#451a03', accent: '#fb923c', desc: 'Umpan beraroma tajam penarik predator sungai dan muara.' },
+        { id: 'bait_udang', name: 'Udang Kupas Segar', luck: 30, biteSpeed: 1.7, price: 25000, qty: 10, color: '#f97316', accent: '#ffedd5', desc: 'Sangat ampuh untuk kakap, kerapu, bawal, dan lobster.' },
+        { id: 'bait_kepiting', name: 'Kepiting Bakau Kecil', luck: 36, biteSpeed: 1.8, price: 36000, qty: 8, color: '#b91c1c', accent: '#fca5a5', desc: 'Santapan favorit kuwe gerong, barramundi, dan pari.' },
+        { id: 'bait_ikanterbang', name: 'Ikan Terbang Makassar', luck: 42, biteSpeed: 1.9, price: 50000, qty: 8, color: '#0284c7', accent: '#bae6fd', desc: 'Umpan trolling laut lepas pemikat tuna dan marlin.' },
+        { id: 'bait_cumi', name: 'Cumi Cahaya Laut Dalam', luck: 50, biteSpeed: 2.0, price: 70000, qty: 8, color: '#7e22ce', accent: '#e9d5ff', desc: 'Menarik perhatian ikan pelagis besar & monster laut dalam.' },
+        { id: 'bait_teripang', name: 'Ekstrak Teripang Raja Ampat', luck: 58, biteSpeed: 2.15, price: 95000, qty: 6, color: '#0d9488', accent: '#99f6e4', desc: 'Aroma eksotis perairan timur yang memikat biota karang langka.' },
+        { id: 'bait_mutiara', name: 'Mutiara Laut Sulawesi', luck: 66, biteSpeed: 2.3, price: 130000, qty: 6, color: '#2563eb', accent: '#fef08a', desc: 'Kilau mistis yang mengundang perhatian spesies purba.' },
+        { id: 'bait_embun', name: 'Mustika Embun Samudra', luck: 75, biteSpeed: 2.45, price: 180000, qty: 5, color: '#06b6d4', accent: '#ffffff', desc: 'Tetesan sari laut keramat pemanggil ikan legendaris.' },
+        { id: 'bait_keramat', name: 'Umpan Keramat Raja Laut', luck: 88, biteSpeed: 2.6, price: 250000, qty: 5, color: '#d97706', accent: '#fef08a', desc: 'Ramuan rahasia leluhur Nusantara pemanggil ikan Mitos!' }
+      ],
+      lines: [
+        { id: 'line_nilon', name: 'Senar Nilon Biasa', zoneWidth: 26, price: 0, color: '#cbd5e1', accent: '#f8fafc', desc: 'Senar tipis standar, butuh kehati-hatian saat menarik.' },
+        { id: 'line_ijuk', name: 'Tali Serat Ijuk Alami', zoneWidth: 30, price: 10000, color: '#292524', accent: '#a8a29e', desc: 'Anyaman tradisional tahan gesekan batu sungai.' },
+        { id: 'line_mono', name: 'Senar Monofilamen Hijau', zoneWidth: 34, price: 25000, color: '#16a34a', accent: '#bbf7d0', desc: 'Elastis meredam hentakan mendadak ikan ukuran sedang.' },
+        { id: 'line_pe', name: 'Benang PE Kepang x4', zoneWidth: 38, price: 50000, color: '#0284c7', accent: '#bae6fd', desc: 'Lebih tebal dan kuat, memperlebar zona aman tarikan.' },
+        { id: 'line_pe8', name: 'Benang PE Kepang x8 Halus', zoneWidth: 42, price: 95000, color: '#0d9488', accent: '#99f6e4', desc: 'Sangat halus di air dan stabil menahan perlawanan ikan besar.' },
+        { id: 'line_fluoro', name: 'Senar Fluorocarbon Bening', zoneWidth: 46, price: 160000, color: '#38bdf8', accent: '#ffffff', desc: 'Hampir tak terlihat di dalam air dan sangat stabil.' },
+        { id: 'line_pe12', name: 'Benang PE x12 Laut Dalam', zoneWidth: 50, price: 260000, color: '#1d4ed8', accent: '#93c5fd', desc: 'Dirancang khusus untuk memancing di palung berarus kuat.' },
+        { id: 'line_kawat', name: 'Kawat Baja Fleksibel', zoneWidth: 54, price: 400000, color: '#64748b', accent: '#e2e8f0', desc: 'Anti putus dari gigitan barakuda, tenggiri, maupun hiu.' },
+        { id: 'line_kevlar', name: 'Benang Kevlar Samudra', zoneWidth: 58, price: 600000, color: '#ca8a04', accent: '#fef08a', desc: 'Serat super kuat tahan gesekan karang & gigi predator.' },
+        { id: 'line_songket', name: 'Benang Tenun Emas Songket', zoneWidth: 63, price: 900000, color: '#b45309', accent: '#fde047', desc: 'Perpaduan seni tenun Nusantara dan serat baja ringan.' },
+        { id: 'line_lintang', name: 'Benang Sinar Lintang Selatan', zoneWidth: 68, price: 1350000, color: '#7c3aed', accent: '#ddd6fe', desc: 'Bercahaya lembut menenangkan ikan buas saat ditarik.' },
+        { id: 'line_naga', name: 'Benang Sutra Naga Baruna', zoneWidth: 74, price: 2000000, color: '#dc2626', accent: '#facc15', desc: 'Benang legendaris yang nyaris tidak mungkin putus!' }
+      ],
+      hooks: [
+        { id: 'hook_besi', name: 'Kail Besi Kecil', catchSpeed: 1.0, luck: 0, price: 0, color: '#64748b', accent: '#cbd5e1', desc: 'Kail standar untuk ikan-ikan kecil.' },
+        { id: 'hook_tembaga', name: 'Kail Tembaga Tradisional', catchSpeed: 1.15, luck: 3, price: 12000, color: '#b45309', accent: '#fdba74', desc: 'Ujung runcing ringan untuk ikan rawa dan sungai.' },
+        { id: 'hook_kuningan', name: 'Kail Kuningan Mengkilap', catchSpeed: 1.3, luck: 6, price: 28000, color: '#eab308', accent: '#fef08a', desc: 'Kilauannya menarik perhatian ikan predator.' },
+        { id: 'hook_baja', name: 'Kail Baja Karbon', catchSpeed: 1.45, luck: 10, price: 55000, color: '#334155', accent: '#94a3b8', desc: 'Tajam dan anti karat untuk ikan berbobot berat.' },
+        { id: 'hook_lingkar', name: 'Kail Lingkar Otomatis', catchSpeed: 1.6, luck: 14, price: 100000, color: '#0284c7', accent: '#bae6fd', desc: 'Mengunci sudut rahang ikan secara otomatis saat ditarik.' },
+        { id: 'hook_treble', name: 'Kail Tiga (Treble Hook)', catchSpeed: 1.8, luck: 18, price: 175000, color: '#0f766e', accent: '#5eead4', desc: 'Tiga mata kail super tajam, mempercepat ikan tertangkap.' },
+        { id: 'hook_jigging', name: 'Kail Jigging Karang', catchSpeed: 2.0, luck: 22, price: 280000, color: '#ea580c', accent: '#fed7aa', desc: 'Dilengkapi rumbai kilau pemikat kerapu dan kuwe gerong.' },
+        { id: 'hook_tanduk', name: 'Kail Tanduk Kerbau Toraja', catchSpeed: 2.2, luck: 27, price: 430000, color: '#451a03', accent: '#fde68a', desc: 'Kail ukir tradisional bertuah dengan cengkeraman kuat.' },
+        { id: 'hook_kujang', name: 'Kail Pusaka Kujang', catchSpeed: 2.45, luck: 33, price: 650000, color: '#7e22ce', accent: '#e9d5ff', desc: 'Bentuk melengkung khas Kujang yang mengunci tangkapan.' },
+        { id: 'hook_emas', name: 'Kail Emas Baruna', catchSpeed: 2.7, luck: 40, price: 980000, color: '#d97706', accent: '#fef08a', desc: 'Mengunci rapat mulut ikan raksasa tanpa terlepas.' },
+        { id: 'hook_cakra', name: 'Kail Cakra Mahadewa', catchSpeed: 3.0, luck: 48, price: 1450000, color: '#dc2626', accent: '#fde047', desc: 'Mata kail bercahaya suci yang menarik ikan legendaris.' },
+        { id: 'hook_trisula', name: 'Kail Trisula Samudra', catchSpeed: 3.4, luck: 58, price: 2100000, color: '#1d4ed8', accent: '#facc15', desc: 'Mata kail dewa lautan pemikat spesies paling langka!' }
+      ],
+      anglers: [
+        { id: 'angler_ujang', name: 'Kang Ujang (Sunda)', powerBonus: 0, luck: 0, price: 0, hatColor: '#fde047', shirtColor: '#dc2626', skinColor: '#f59e0b', desc: 'Pemancing santai asal tanah Pasundan dengan caping bambu ikonik.' },
+        { id: 'angler_sri', name: 'Mbak Sri (Jawa)', powerBonus: 0.25, luck: 5, price: 30000, hatColor: '#f59e0b', shirtColor: '#7c2d12', skinColor: '#fbbf24', desc: 'Pemancing sabar berbusana lurik klasik yang telaten menunggu sambaran.' },
+        { id: 'angler_ucok', name: 'Bang Ucok (Batak)', powerBonus: 0.5, luck: 9, price: 75000, hatColor: '#1e293b', shirtColor: '#b91c1c', skinColor: '#f59e0b', desc: 'Penakluk Danau Toba berselendang ulos dengan tenaga tarikan mantap.' },
+        { id: 'angler_made', name: 'Bli Made (Bali)', powerBonus: 0.8, luck: 14, price: 140000, hatColor: '#f8fafc', shirtColor: '#0284c7', skinColor: '#f59e0b', desc: 'Pemancing pesisir Pulau Dewata yang lihai membaca arus ombak.' },
+        { id: 'angler_enggang', name: 'Paman Enggang (Dayak)', powerBonus: 1.1, luck: 20, price: 240000, hatColor: '#15803d', shirtColor: '#065f46', skinColor: '#d97706', desc: 'Penjelajah sungai pedalaman Kalimantan ahli pemburu ikan purba.' },
+        { id: 'angler_siti', name: 'Uni Siti (Minang)', powerBonus: 1.4, luck: 26, price: 380000, hatColor: '#facc15', shirtColor: '#991b1b', skinColor: '#fbbf24', desc: 'Pemancing tangguh pesisir Sumatera Barat dengan insting tajam.' },
+        { id: 'angler_daeng', name: 'Daeng Basri (Makassar)', powerBonus: 1.8, luck: 33, price: 580000, hatColor: '#1e3a8a', shirtColor: '#0f766e', skinColor: '#d97706', desc: 'Pelaut ulung Bugis-Makassar penakluk ikan pelagis samudra.' },
+        { id: 'angler_lukas', name: 'Pace Lukas (Papua)', powerBonus: 2.2, luck: 42, price: 880000, hatColor: '#ea580c', shirtColor: '#4338ca', skinColor: '#92400e', desc: 'Penjaga surga bahari Raja Ampat sahabat biota laut langka.' },
+        { id: 'angler_ratu', name: 'Ratu Pesisir Selatan', powerBonus: 2.7, luck: 52, price: 1350000, hatColor: '#10b981', shirtColor: '#047857', skinColor: '#fde68a', desc: 'Sosok mistis penguasa ombak selatan dengan aura keberuntungan tinggi.' },
+        { id: 'angler_sultan', name: 'Juragan Sultan Nusantara', powerBonus: 3.5, luck: 65, price: 2200000, hatColor: '#facc15', shirtColor: '#7e22ce', skinColor: '#fbbf24', desc: 'Kolektor sultan dengan perlengkapan emas dan keberuntungan luar biasa!' }
+      ]
+    };
+
+    const QUEST_TEMPLATES = {
+      daily: [
+        { id: 'd_catch5', title: 'Pemanasan Pagi', desc: 'Tangkap 5 ekor ikan hari ini', target: 5, statKey: 'dailyCaught', rewardMoney: 15000, rewardVip: 0 },
+        { id: 'd_catch15', title: 'Pemancing Rajin', desc: 'Tangkap 15 ekor ikan hari ini', target: 15, statKey: 'dailyCaught', rewardMoney: 40000, rewardVip: 2 },
+        { id: 'd_catch30', title: 'Pesta Tangkapan Harian', desc: 'Tangkap 30 ekor ikan hari ini', target: 30, statKey: 'dailyCaught', rewardMoney: 85000, rewardVip: 4 },
+        { id: 'd_uncommon3', title: 'Pemburu Ikan Pilihan', desc: 'Tangkap 3 ikan tingkat Tidak Umum ke atas hari ini', target: 3, statKey: 'dailyUncommonPlus', rewardMoney: 30000, rewardVip: 1 },
+        { id: 'd_rare1', title: 'Keberuntungan Harian', desc: 'Tangkap 1 ikan tingkat Langka ke atas hari ini', target: 1, statKey: 'dailyRarePlus', rewardMoney: 35000, rewardVip: 3 },
+        { id: 'd_rare3', title: 'Kolektor Langka Harian', desc: 'Tangkap 3 ikan tingkat Langka ke atas hari ini', target: 3, statKey: 'dailyRarePlus', rewardMoney: 95000, rewardVip: 5 },
+        { id: 'd_weight25', title: 'Muatan Ember Berat', desc: 'Kumpulkan total berat tangkapan 25 kg hari ini', target: 25, statKey: 'dailyWeight', rewardMoney: 45000, rewardVip: 2 },
+        { id: 'd_sell50k', title: 'Pedagang Ikan Segar', desc: 'Hasilkan Rp 50.000 dari menjual ikan hari ini', target: 50000, statKey: 'dailyEarned', rewardMoney: 25000, rewardVip: 2 },
+        { id: 'd_sell250k', title: 'Juragan TPI Harian', desc: 'Hasilkan Rp 250.000 dari menjual ikan hari ini', target: 250000, statKey: 'dailyEarned', rewardMoney: 110000, rewardVip: 5 }
+      ],
+      weekly: [
+        { id: 'w_catch50', title: 'Nelayan Andal Nusantara', desc: 'Tangkap 50 ekor ikan minggu ini', target: 50, statKey: 'weeklyCaught', rewardMoney: 120000, rewardVip: 5 },
+        { id: 'w_catch120', title: 'Juru Mudi Samudra', desc: 'Tangkap 120 ekor ikan minggu ini', target: 120, statKey: 'weeklyCaught', rewardMoney: 280000, rewardVip: 10 },
+        { id: 'w_rare5', title: 'Pemburu Spesies Langka', desc: 'Tangkap 5 ikan Langka atau lebih tinggi', target: 5, statKey: 'weeklyRarePlus', rewardMoney: 150000, rewardVip: 6 },
+        { id: 'w_epic2', title: 'Penakluk Monster Sungai & Laut', desc: 'Tangkap 2 ikan Epik atau lebih tinggi', target: 2, statKey: 'weeklyEpicPlus', rewardMoney: 250000, rewardVip: 10 },
+        { id: 'w_epic5', title: 'Pemburu Raksasa Nusantara', desc: 'Tangkap 5 ikan Epik atau lebih tinggi', target: 5, statKey: 'weeklyEpicPlus', rewardMoney: 550000, rewardVip: 18 },
+        { id: 'w_weight200', title: 'Kapal Penuh Muatan', desc: 'Kumpulkan total berat 200 kg tangkapan minggu ini', target: 200, statKey: 'weeklyWeight', rewardMoney: 220000, rewardVip: 8 },
+        { id: 'w_earn1m', title: 'Saudagar Hasil Laut', desc: 'Kumpulkan Rp 1.000.000 dari penjualan ikan minggu ini', target: 1000000, statKey: 'weeklyEarned', rewardMoney: 350000, rewardVip: 12 }
+      ],
+      monthly: [
+        { id: 'm_catch250', title: 'Legenda Pemancing Nusantara', desc: 'Tangkap total 250 ekor ikan bulan ini', target: 250, statKey: 'monthlyCaught', rewardMoney: 650000, rewardVip: 20 },
+        { id: 'm_catch600', title: 'Dewa Pancing Kepulauan', desc: 'Tangkap total 600 ekor ikan bulan ini', target: 600, statKey: 'monthlyCaught', rewardMoney: 1500000, rewardVip: 40 },
+        { id: 'm_epic10', title: 'Penakluk 10 Monster Epik', desc: 'Tangkap 10 ikan Epik atau lebih tinggi bulan ini', target: 10, statKey: 'monthlyEpicPlus', rewardMoney: 900000, rewardVip: 25 },
+        { id: 'm_legend3', title: 'Pemburu Ikan Legendaris', desc: 'Tangkap 3 ikan Legendaris atau Mitos bulan ini', target: 3, statKey: 'monthlyLegendPlus', rewardMoney: 1250000, rewardVip: 35 },
+        { id: 'm_mythic1', title: 'Saksi Hidup Raja Laut', desc: 'Tangkap 1 spesies tingkat Mitos (Sangat Langka)', target: 1, statKey: 'monthlyMythic', rewardMoney: 2500000, rewardVip: 60 },
+        { id: 'm_weight1000', title: 'Penjelajah 1 Ton Tangkapan', desc: 'Kumpulkan total berat 1.000 kg tangkapan bulan ini', target: 1000, statKey: 'monthlyWeight', rewardMoney: 1100000, rewardVip: 30 },
+        { id: 'm_earn5m', title: 'Taipan Bahari Indonesia', desc: 'Hasilkan Rp 5.000.000 dari menjual ikan bulan ini', target: 5000000, statKey: 'monthlyEarned', rewardMoney: 1800000, rewardVip: 45 },
+        { id: 'm_spots12', title: 'Penjelajah Seluruh Nusantara', desc: 'Buka akses ke semua 12 spot pemancingan Indonesia', target: 12, statKey: 'unlockedSpots', rewardMoney: 2200000, rewardVip: 55 },
+        { id: 'm_species50', title: 'Profesor Biota Bahari', desc: 'Buka 50 spesies berbeda di Ensiklopedia Nusantara', target: 50, statKey: 'uniqueSpecies', rewardMoney: 2500000, rewardVip: 60 },
+        { id: 'm_species100', title: 'Mahakarya Ensiklopedia 100 Spesies', desc: 'Kumpulkan seluruh 100 spesies ikan & hewan laut Indonesia!', target: 100, statKey: 'uniqueSpecies', rewardMoney: 10000000, rewardVip: 150 }
+      ]
+    };
+
+    const TOPUP_PACKAGES = [
+      { id: 'tp_starter', name: 'Paket Pemula', amount: 100000, bonusMoney: 10000, bonusVip: 0, badge: 'POPULER', color: 'border-slate-700' },
+      { id: 'tp_juragan', name: 'Paket Juragan Empang', amount: 250000, bonusMoney: 35000, bonusVip: 3, badge: '+3 TIKET VIP', color: 'border-sky-500/50' },
+      { id: 'tp_kapten', name: 'Paket Kapten Pinisi', amount: 500000, bonusMoney: 90000, bonusVip: 8, badge: '+8 TIKET VIP', color: 'border-emerald-500/60' },
+      { id: 'tp_laksamana', name: 'Paket Laksamana Laut', amount: 1000000, bonusMoney: 220000, bonusVip: 18, badge: 'TERLARIS', color: 'border-amber-400/70' },
+      { id: 'tp_sultan', name: 'Paket Sultan Nusantara', amount: 2500000, bonusMoney: 650000, bonusVip: 45, badge: 'SULTAN', color: 'border-purple-400/70' },
+      { id: 'tp_baruna', name: 'Paket Dewa Baruna', amount: 5000000, bonusMoney: 1500000, bonusVip: 100, badge: 'MAX BONUS', color: 'border-rose-400/80' }
+    ];
+
+    const TOPUP_METHODS = [
+      { id: 'qris', name: 'QRIS Instan', icon: 'fa-qrcode' },
+      { id: 'ewallet', name: 'GoPay / DANA', icon: 'fa-mobile-screen-button' },
+      { id: 'va', name: 'Virtual Account', icon: 'fa-building-columns' },
+      { id: 'pulsa', name: 'Pulsa Operator', icon: 'fa-sim-card' }
+    ];
+
+    // ==================== GAME STATE & PERSISTENCE ====================
+    const DEFAULT_STATE = {
+      money: 50000,
+      location: 'empang',
+      unlockedLocations: ['empang'],
+      equippedRod: 'rod_bambu',
+      ownedRods: ['rod_bambu'],
+      equippedLine: 'line_nilon',
+      ownedLines: ['line_nilon'],
+      equippedHook: 'hook_besi',
+      ownedHooks: ['hook_besi'],
+      equippedBait: 'bait_pelet',
+      baitInventory: { bait_pelet: 999999 },
+      equippedAngler: 'angler_ujang',
+      ownedAnglers: ['angler_ujang'],
+      vipCastsLeft: 0,
+      bucket: [],
+      dex: {},
+      stats: {
+        dailyCaught: 0,
+        dailyUncommonPlus: 0,
+        dailyRarePlus: 0,
+        dailyWeight: 0,
+        dailyEarned: 0,
+        weeklyCaught: 0,
+        weeklyRarePlus: 0,
+        weeklyEpicPlus: 0,
+        weeklyWeight: 0,
+        weeklyEarned: 0,
+        monthlyCaught: 0,
+        monthlyEpicPlus: 0,
+        monthlyLegendPlus: 0,
+        monthlyMythic: 0,
+        monthlyWeight: 0,
+        monthlyEarned: 0
+      },
+      claimedQuests: {},
+      redeemedVouchers: {},
+      soundEnabled: true
+    };
+
+    let state = loadState();
+    let currentShopTab = 'rods';
+    let currentQuestTab = 'daily';
+    let currentDexFilter = 'ALL';
+    let selectedTopupPackageId = 'tp_starter';
+    let selectedTopupMethodId = 'qris';
+
+    // ==================== PORTAL GAMEZONE ID SDK BRIDGE ====================
+    let portalContext = {
+      isEmbedded: window.self !== window.top,
+      user: null,
+      isAdmin: false,
+      pendingPurchase: null
+    };
+
+    function isPortalAdmin() {
+      if (portalContext.isAdmin) return true;
+      const u = portalContext.user;
+      if (u && (u.role === 'admin' || String(u.username || '').toLowerCase() === 'admin')) return true;
+      try {
+        const rawPortal = localStorage.getItem('gamezone_id_state_v4');
+        if (rawPortal) {
+          const parsed = JSON.parse(rawPortal);
+          const cur = parsed && parsed.currentUser;
+          const pUser = cur && parsed.users && parsed.users[cur];
+          if (pUser && (pUser.role === 'admin' || pUser.username === 'admin')) return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function updateAdminAssetLockUI() {
+      const btn = document.getElementById('adminAssetBtn');
+      if (!btn) return;
+      if (isPortalAdmin()) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+        const assetModal = document.getElementById('assetModal');
+        if (assetModal && !assetModal.classList.contains('hidden')) {
+          closeModal('assetModal');
+        }
+      }
+    }
+
+    function openAssetManagerSecure() {
+      if (!isPortalAdmin()) {
+        showToast('Akses terkunci! Hanya Admin dari Portal GameZone ID yang dapat membuka pengaturan aset gambar.', 'error');
+        return;
+      }
+      openModal('assetModal');
+    }
+
+    function registerAllShopItemsToPortal() {
+      const portalItems = [];
+      ['rods', 'baits', 'lines', 'hooks', 'anglers'].forEach(cat => {
+        (SHOP_DATA[cat] || []).forEach(it => {
+          if (Number(it.price) > 0) {
+            portalItems.push({
+              id: it.id,
+              name: cat === 'baits' ? `${it.name} (+${it.qty || 10})` : it.name,
+              price: Number(it.price)
+            });
+          }
+        });
+      });
+      portalItems.push({ id: 'vip_15', name: 'Tiket Pass VIP Harian (15x +70% Luck)', price: 75000 });
+      portalItems.push({ id: 'vip_50', name: 'Pass VIP Sultan (50x +70% Luck)', price: 200000 });
+
+      try {
+        window.parent.postMessage({ type: 'GZ_REGISTER_ITEMS', items: portalItems }, '*');
+      } catch (e) {}
+    }
+
+    function syncProgressToPortal() {
+      try {
+        const totalCaught = state.stats.monthlyCaught || Object.values(state.dex || {}).reduce((s, d) => s + (d.count || 0), 0);
+        const speciesCount = Object.keys(state.dex || {}).length;
+        window.parent.postMessage({
+          type: 'GZ_SAVE_PROGRESS',
+          progress: {
+            level: Math.max(1, speciesCount),
+            score: totalCaught
+          }
+        }, '*');
+      } catch (e) {}
+    }
+
+    function unlockPortalAchievement(id, title, desc) {
+      try {
+        window.parent.postMessage({
+          type: 'GZ_UNLOCK_ACHIEVEMENT',
+          achievement: { id, title, desc }
+        }, '*');
+      } catch (e) {}
+    }
+
+    function completePurchasedItemLocally(category, id, deductLocalMoney = true) {
+      if (category === 'vip') {
+        const vipSpec = id === 'vip_50' ? { casts: 50, cost: 200000 } : { casts: 15, cost: 75000 };
+        if (deductLocalMoney) state.money -= vipSpec.cost;
+        state.vipCastsLeft += vipSpec.casts;
+        saveState();
+        updateHUD();
+        playCoinSound();
+        showToast(`Berhasil membeli ${vipSpec.casts}x Tiket Pass VIP (+70% Lucky)!`, 'success');
+        unlockPortalAchievement('ach_mancing_vip', 'Pemancing VIP Nusantara', 'Mengaktifkan Tiket Pass VIP +70% Lucky!');
+        return;
+      }
+
+      const item = (SHOP_DATA[category] || []).find(i => i.id === id);
+      if (!item) return;
+
+      if (deductLocalMoney) state.money -= item.price;
+      if (category === 'rods') {
+        if (!state.ownedRods.includes(id)) state.ownedRods.push(id);
+        state.equippedRod = id;
+      } else if (category === 'lines') {
+        if (!state.ownedLines.includes(id)) state.ownedLines.push(id);
+        state.equippedLine = id;
+      } else if (category === 'hooks') {
+        if (!state.ownedHooks.includes(id)) state.ownedHooks.push(id);
+        state.equippedHook = id;
+      } else if (category === 'anglers') {
+        if (!state.ownedAnglers.includes(id)) state.ownedAnglers.push(id);
+        state.equippedAngler = id;
+      } else if (category === 'baits') {
+        state.baitInventory[id] = (state.baitInventory[id] || 0) + (item.qty || 10);
+        state.equippedBait = id;
+      }
+
+      saveState();
+      updateHUD();
+      renderShop();
+      playCoinSound();
+      showToast(`Berhasil membeli & memasang ${item.name}!`, 'success');
+    }
+
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object') return;
+
+      if (msg.type === 'GZ_INIT_DATA') {
+        portalContext.isEmbedded = true;
+        portalContext.user = msg.user || null;
+        if (msg.user) {
+          portalContext.isAdmin = msg.user.role === 'admin' || String(msg.user.username || '').toLowerCase() === 'admin';
+          if (typeof msg.user.balance === 'number') {
+            state.money = msg.user.balance;
+            saveState();
+          }
+        } else {
+          portalContext.isAdmin = false;
+        }
+        updateAdminAssetLockUI();
+        updateHUD();
+        if (!document.getElementById('shopModal').classList.contains('hidden')) renderShop();
+      } else if (msg.type === 'GZ_PURCHASE_SUCCESS' && msg.item) {
+        const boughtId = msg.item.id;
+        const price = Number(msg.item.price || 0);
+        if (portalContext.user && typeof portalContext.user.balance === 'number') {
+          portalContext.user.balance = Math.max(0, portalContext.user.balance - price);
+          state.money = portalContext.user.balance;
+        }
+        const pending = portalContext.pendingPurchase;
+        portalContext.pendingPurchase = null;
+        if (pending && pending.id === boughtId) {
+          completePurchasedItemLocally(pending.category, pending.id, false);
+        } else if (boughtId === 'vip_15' || boughtId === 'vip_50') {
+          completePurchasedItemLocally('vip', boughtId, false);
+        } else {
+          for (const cat of ['rods', 'baits', 'lines', 'hooks', 'anglers']) {
+            if ((SHOP_DATA[cat] || []).some(it => it.id === boughtId)) {
+              completePurchasedItemLocally(cat, boughtId, false);
+              break;
+            }
+          }
+        }
+      }
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('mancing_nusantara_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) },
+            baitInventory: { ...DEFAULT_STATE.baitInventory, ...(parsed.baitInventory || {}) },
+            ownedAnglers: parsed.ownedAnglers || ['angler_ujang'],
+            equippedAngler: parsed.equippedAngler || 'angler_ujang',
+            redeemedVouchers: parsed.redeemedVouchers || {}
+          };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat simpanan:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('mancing_nusantara_v1', JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan:', e);
+      }
+    }
+
+    // ==================== EXTERNAL ASSETS LOADER & MANAGER ====================
+    const LOADED_IMAGES = {};
+
+    function preloadCustomAsset(category, id, url) {
+      if (!url) {
+        delete LOADED_IMAGES[`${category}:${id}`];
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        LOADED_IMAGES[`${category}:${id}`] = img;
+      };
+      img.onerror = () => {
+        delete LOADED_IMAGES[`${category}:${id}`];
+      };
+      img.src = url;
+    }
+
+    function initCustomAssets() {
+      try {
+        const savedAssets = JSON.parse(localStorage.getItem('mancing_nusantara_assets_v1') || '{}');
+        if (savedAssets.fish) Object.assign(ASSET_CONFIG.fish, savedAssets.fish);
+        if (savedAssets.items) Object.assign(ASSET_CONFIG.items, savedAssets.items);
+        if (savedAssets.scene) Object.assign(ASSET_CONFIG.scene, savedAssets.scene);
+      } catch (e) {}
+
+      Object.entries(ASSET_CONFIG.fish).forEach(([id, url]) => preloadCustomAsset('fish', id, url));
+      Object.entries(ASSET_CONFIG.items).forEach(([id, url]) => preloadCustomAsset('items', id, url));
+      Object.entries(ASSET_CONFIG.scene).forEach(([id, url]) => preloadCustomAsset('scene', id, url));
+    }
+
+    function saveCustomAssetsToStorage() {
+      try {
+        localStorage.setItem('mancing_nusantara_assets_v1', JSON.stringify(ASSET_CONFIG));
+      } catch (e) {}
+    }
+
+    function populateAssetTargetSelect() {
+      const catEl = document.getElementById('assetCategorySelect');
+      const targetEl = document.getElementById('assetTargetSelect');
+      if (!catEl || !targetEl) return;
+      const cat = catEl.value;
+      targetEl.innerHTML = '';
+
+      if (cat === 'fish') {
+        FISH_DB.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.textContent = `${f.name} (${f.id})`;
+          targetEl.appendChild(opt);
+        });
+      } else if (cat === 'items') {
+        const allItems = [
+          ...SHOP_DATA.rods,
+          ...SHOP_DATA.baits,
+          ...SHOP_DATA.lines,
+          ...SHOP_DATA.hooks,
+          ...SHOP_DATA.anglers
+        ];
+        allItems.forEach(it => {
+          const opt = document.createElement('option');
+          opt.value = it.id;
+          opt.textContent = `${it.name} (${it.id})`;
+          targetEl.appendChild(opt);
+        });
+      } else {
+        const sceneTargets = [
+          { id: 'bg_empang', name: 'Latar: Empang Desa Sunda' },
+          { id: 'bg_rawapening', name: 'Latar: Rawa Pening & Waduk' },
+          { id: 'bg_toba', name: 'Latar: Danau Toba' },
+          { id: 'bg_musi', name: 'Latar: Muara Sungai Musi' },
+          { id: 'bg_kapuas', name: 'Latar: Sungai Kapuas & Rawa' },
+          { id: 'bg_karimunjawa', name: 'Latar: Kepulauan Karimunjawa' },
+          { id: 'bg_derawan', name: 'Latar: Kepulauan Derawan & Maratua' },
+          { id: 'bg_komodo', name: 'Latar: Selat Komodo & Labuan Bajo' },
+          { id: 'bg_banda', name: 'Latar: Laut Banda & Pantai Selatan' },
+          { id: 'bg_wakatobi', name: 'Latar: Taman Laut Wakatobi' },
+          { id: 'bg_rajaampat', name: 'Latar: Perairan Raja Ampat & Bunaken' },
+          { id: 'bg_palung', name: 'Latar: Palung Laut Sulawesi' },
+          { id: 'pier', name: 'Dermaga Kayu (pier)' },
+          { id: 'fisherman', name: 'Karakter Pemancing (fisherman)' },
+          { id: 'bobber', name: 'Pelampung Pancing (bobber)' }
+        ];
+        sceneTargets.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st.id;
+          opt.textContent = st.name;
+          targetEl.appendChild(opt);
+        });
+      }
+      loadSelectedAssetInput();
+      renderActiveAssetsList();
+    }
+
+    function loadSelectedAssetInput() {
+      const cat = document.getElementById('assetCategorySelect').value;
+      const target = document.getElementById('assetTargetSelect').value;
+      document.getElementById('assetUrlInput').value = (ASSET_CONFIG[cat] && ASSET_CONFIG[cat][target]) || '';
+    }
+
+    function saveSingleAsset() {
+      const cat = document.getElementById('assetCategorySelect').value;
+      const target = document.getElementById('assetTargetSelect').value;
+      const url = document.getElementById('assetUrlInput').value.trim();
+      ASSET_CONFIG[cat][target] = url;
+      preloadCustomAsset(cat, target, url);
+      saveCustomAssetsToStorage();
+      renderActiveAssetsList();
+      updateHUD();
+      showToast(url ? `Aset "${target}" dipasang!` : `Aset "${target}" dikembalikan ke bawaan.`, 'success');
+    }
+
+    function clearSingleAsset() {
+      document.getElementById('assetUrlInput').value = '';
+      saveSingleAsset();
+    }
+
+    function renderActiveAssetsList() {
+      const box = document.getElementById('activeAssetsList');
+      if (!box) return;
+      const entries = [];
+      ['fish', 'items', 'scene'].forEach(cat => {
+        Object.entries(ASSET_CONFIG[cat] || {}).forEach(([k, v]) => {
+          if (v) entries.push({ cat, k, v });
+        });
+      });
+
+      if (entries.length === 0) {
+        box.innerHTML = `<div class="text-slate-500 italic">Belum ada aset eksternal terpasang (menggunakan visual 2.5D bawaan).</div>`;
+        return;
+      }
+
+      box.innerHTML = `<div class="font-bold text-slate-300 mb-1">Aset Eksternal Aktif (${entries.length}):</div>` +
+        entries.map(e => `
+          <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 px-2.5 py-1.5 rounded-lg">
+            <span class="truncate text-sky-300 font-semibold">[${e.cat}] ${e.k}: <span class="text-slate-400 font-normal">${e.v}</span></span>
+          </div>
+        `).join('');
+    }
+
+    // ==================== WEB AUDIO SOUND EFFECTS ====================
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.15, vol = 0.12) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSplashSound() {
+      playTone(220, 'triangle', 0.18, 0.14);
+      setTimeout(() => playTone(140, 'sine', 0.25, 0.12), 60);
+    }
+
+    function playBiteSound() {
+      playTone(580, 'square', 0.1, 0.12);
+      setTimeout(() => playTone(820, 'square', 0.14, 0.14), 90);
+    }
+
+    function playCatchSound(isRare) {
+      const notes = isRare ? [523, 659, 784, 1046] : [440, 554, 659];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, 'triangle', 0.22, 0.15), idx * 95);
+      });
+    }
+
+    function playCoinSound() {
+      playTone(987, 'sine', 0.08, 0.12);
+      setTimeout(() => playTone(1318, 'sine', 0.18, 0.14), 75);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').className = state.soundEnabled ? 'fa-solid fa-volume-high text-sm text-sky-400' : 'fa-solid fa-volume-xmark text-sm text-slate-500';
+      saveState();
+    }
+
+    // ==================== HELPER CALCULATIONS ====================
+    function formatRupiah(num) {
+      return 'Rp ' + Math.floor(num).toLocaleString('id-ID');
+    }
+
+    function getEquippedGear() {
+      const rod = SHOP_DATA.rods.find(r => r.id === state.equippedRod) || SHOP_DATA.rods[0];
+      const line = SHOP_DATA.lines.find(l => l.id === state.equippedLine) || SHOP_DATA.lines[0];
+      const hook = SHOP_DATA.hooks.find(h => h.id === state.equippedHook) || SHOP_DATA.hooks[0];
+      const bait = SHOP_DATA.baits.find(b => b.id === state.equippedBait) || SHOP_DATA.baits[0];
+      const angler = SHOP_DATA.anglers.find(a => a.id === state.equippedAngler) || SHOP_DATA.anglers[0];
+      const loc = LOCATIONS.find(l => l.id === state.location) || LOCATIONS[0];
+      return { rod, line, hook, bait, angler, loc };
+    }
+
+    function getTotalLuck() {
+      const { rod, hook, bait, angler, loc } = getEquippedGear();
+      let luck = 10 + rod.luck + hook.luck + bait.luck + (angler.luck || 0) + loc.luckBonus;
+      if (state.vipCastsLeft > 0) {
+        luck += 70;
+      }
+      return luck;
+    }
+
+    function createFishSVG(fish, size = 76) {
+      const customUrl = ASSET_CONFIG.fish && ASSET_CONFIG.fish[fish.id];
+      if (customUrl) {
+        return `<img src="${customUrl}" alt="${fish.name}" style="width:${size}px; height:${size * 0.72}px;" class="fish-25d-shadow object-contain mx-auto" />`;
+      }
+      const uid = `${fish.id}_${Math.floor(Math.random() * 100000)}`;
+      const isCrustacean = ['udang_windu', 'rajungan', 'kepiting_bakau', 'lobster_pasir', 'lobster_mutiara', 'belangkas', 'kepiting_kenari', 'udang_galah'].includes(fish.id);
+      const isCephalopod = ['cumi_karang', 'sotong', 'gurita_karang', 'nautilus', 'mimic_octopus', 'giant_squid', 'ubur_ubur'].includes(fish.id);
+      const isShellOrUrchin = ['kerang_hijau', 'kima_raksasa', 'keong_macan', 'bulu_babi', 'bintang_laut'].includes(fish.id);
+      const isCucumber = ['teripang_pasir'].includes(fish.id);
+      const isTurtleOrDugong = ['penyu_belimbing', 'dugong', 'pesut_mahakam'].includes(fish.id);
+
+      let shapeMarkup = '';
+      if (isCrustacean) {
+        shapeMarkup = `
+          <ellipse cx="62" cy="46" rx="28" ry="18" fill="url(#bodyGrad_${uid})" stroke="#0f172a" stroke-width="1.4" />
+          <path d="M84,36 Q104,24 108,34 Q102,42 88,42 Z" fill="${fish.accent}" stroke="#0f172a" stroke-width="1.2" />
+          <path d="M84,56 Q104,68 108,58 Q102,50 88,50 Z" fill="${fish.accent}" stroke="#0f172a" stroke-width="1.2" />
+          <path d="M48,30 L34,20 M56,28 L44,17 M64,28 L56,17 M48,62 L34,72 M56,64 L44,75 M64,64 L56,75" stroke="${fish.accent}" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M35,44 L14,34 M35,48 L14,58" stroke="${fish.accent}" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="80" cy="40" r="3" fill="#ffffff" /><circle cx="81" cy="40" r="1.6" fill="#0f172a" />
+          <circle cx="80" cy="52" r="3" fill="#ffffff" /><circle cx="81" cy="52" r="1.6" fill="#0f172a" />
+        `;
+      } else if (isCephalopod) {
+        shapeMarkup = `
+          <path d="M46,45 C46,24 88,22 108,45 C88,68 46,66 46,45 Z" fill="url(#bodyGrad_${uid})" stroke="#0f172a" stroke-width="1.4" />
+          <path d="M92,30 L114,45 L92,60 Z" fill="${fish.accent}" opacity="0.85" />
+          <path d="M48,34 C30,28 20,22 10,28 M48,40 C28,38 18,36 8,42 M48,50 C28,52 18,54 8,48 M48,56 C30,62 20,68 10,62" stroke="${fish.accent}" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          <circle cx="58" cy="39" r="4" fill="#ffffff" /><circle cx="57" cy="39" r="2" fill="#0f172a" />
+        `;
+      } else if (isShellOrUrchin) {
+        shapeMarkup = `
+          <path d="M24,52 C24,24 96,24 96,52 C96,68 24,68 24,52 Z" fill="url(#bodyGrad_${uid})" stroke="#0f172a" stroke-width="1.5" />
+          <path d="M28,52 Q60,42 92,52 Q60,62 28,52 Z" fill="${fish.accent}" opacity="0.9" />
+          <path d="M42,32 L46,48 M60,28 L60,46 M78,32 L74,48" stroke="#0f172a" stroke-width="1.4" opacity="0.45" />
+        `;
+      } else if (isCucumber) {
+        shapeMarkup = `
+          <rect x="20" y="34" width="82" height="24" rx="12" fill="url(#bodyGrad_${uid})" stroke="#0f172a" stroke-width="1.4" />
+          <circle cx="38" cy="40" r="2.2" fill="${fish.accent}" /><circle cx="56" cy="38" r="2.5" fill="${fish.accent}" />
+          <circle cx="74" cy="40" r="2.2" fill="${fish.accent}" /><circle cx="48" cy="50" r="2" fill="${fish.accent}" />
+          <circle cx="68" cy="51" r="2.2" fill="${fish.accent}" />
+        `;
+      } else if (isTurtleOrDugong) {
+        shapeMarkup = `
+          <ellipse cx="62" cy="46" rx="34" ry="20" fill="url(#bodyGrad_${uid})" stroke="#0f172a" stroke-width="1.4" />
+          <path d="M74,30 Q92,14 98,24 Q88,34 78,36 Z" fill="${fish.accent}" />
+          <path d="M74,62 Q92,78 98,68 Q88,58 78,56 Z" fill="${fish.accent}" />
+          <ellipse cx="98" cy="46" rx="11" ry="8" fill="${fish.color}" stroke="#0f172a" stroke-width="1.2" />
+          <path d="M28,46 L12,35 L16,46 L12,57 Z" fill="${fish.accent}" />
+          <circle cx="101" cy="43" r="3" fill="#ffffff" /><circle cx="102" cy="43" r="1.6" fill="#0f172a" />
+        `;
+      } else {
+        shapeMarkup = `
+          <!-- Tail Fin -->
+          <polygon points="16,45 2,24 8,45 2,66" fill="${fish.accent}" opacity="0.92" stroke="#0f172a" stroke-width="1" />
+          <!-- Top Dorsal Fin -->
+          <path d="M42,27 Q62,8 80,26 Z" fill="${fish.accent}" opacity="0.88" />
+          <!-- Bottom Ventral Fin -->
+          <path d="M46,63 Q60,77 74,62 Z" fill="${fish.accent}" opacity="0.8" />
+          <!-- Main 2.5D Volumetric Body -->
+          <ellipse cx="62" cy="45" rx="40" ry="21" fill="url(#bodyGrad_${uid})" stroke="#0f172a" stroke-width="1.2" />
+          <!-- Top Specular Highlight -->
+          <ellipse cx="64" cy="34" rx="26" ry="6" fill="url(#shineGrad_${uid})" />
+          <!-- Gill Line -->
+          <path d="M78,30 Q72,45 78,60" stroke="#0f172a" stroke-width="2" fill="none" opacity="0.45" />
+          <!-- Pectoral 2.5D Side Fin -->
+          <path d="M68,47 L52,58 L66,57 Z" fill="${fish.accent}" opacity="0.92" />
+          <!-- Eye -->
+          <circle cx="88" cy="40" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="1" />
+          <circle cx="89.5" cy="40" r="2.6" fill="#0f172a" />
+          <circle cx="90.5" cy="39" r="1" fill="#ffffff" />
+        `;
+      }
+
+      return `
+        <svg width="${size}" height="${size * 0.72}" viewBox="0 0 120 86" class="fish-25d-shadow mx-auto">
+          <defs>
+            <linearGradient id="bodyGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${fish.accent}" stop-opacity="0.95" />
+              <stop offset="42%" stop-color="${fish.color}" stop-opacity="1" />
+              <stop offset="100%" stop-color="#020617" stop-opacity="0.92" />
+            </linearGradient>
+            <linearGradient id="shineGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <!-- 2.5D Ground Drop Shadow -->
+          <ellipse cx="62" cy="79" rx="34" ry="5" fill="#020617" opacity="0.45" />
+          ${shapeMarkup}
+        </svg>
+      `;
+    }
+
+    function createGearSVG(category, item, size = 68) {
+      const customUrl = ASSET_CONFIG.items && ASSET_CONFIG.items[item.id];
+      if (customUrl) {
+        return `<img src="${customUrl}" alt="${item.name}" style="width:${size}px; height:${size}px;" class="fish-25d-shadow object-contain mx-auto" />`;
+      }
+      const c1 = item.color || '#38bdf8';
+      const c2 = item.accent || '#fde047';
+      const uid = `${item.id}_${Math.floor(Math.random() * 100000)}`;
+
+      if (category === 'rods') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 90 90" class="fish-25d-shadow mx-auto">
+            <defs>
+              <linearGradient id="rodG_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${c2}" />
+                <stop offset="50%" stop-color="${c1}" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="45" cy="80" rx="24" ry="5" fill="#020617" opacity="0.5" />
+            <line x1="16" y1="74" x2="74" y2="16" stroke="url(#rodG_${uid})" stroke-width="6.5" stroke-linecap="round" />
+            <line x1="16" y1="74" x2="30" y2="60" stroke="#1e293b" stroke-width="8" stroke-linecap="round" />
+            <circle cx="34" cy="56" r="6.5" fill="${c2}" stroke="#0f172a" stroke-width="1.5" />
+            <circle cx="34" cy="56" r="2.5" fill="#0f172a" />
+            <circle cx="48" cy="42" r="3" fill="none" stroke="${c2}" stroke-width="1.8" />
+            <circle cx="61" cy="29" r="2.4" fill="none" stroke="${c2}" stroke-width="1.8" />
+            <circle cx="74" cy="16" r="2.2" fill="${c2}" />
+          </svg>
+        `;
+      }
+      if (category === 'baits') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 90 90" class="fish-25d-shadow mx-auto">
+            <defs>
+              <radialGradient id="baitG_${uid}" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="${c2}" />
+                <stop offset="65%" stop-color="${c1}" />
+                <stop offset="100%" stop-color="#090d16" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="45" cy="79" rx="22" ry="5" fill="#020617" opacity="0.5" />
+            <path d="M26,56 C22,40 38,24 54,28 C68,31 70,48 58,58 C48,66 30,66 26,56 Z" fill="url(#baitG_${uid})" stroke="#0f172a" stroke-width="1.5" />
+            <ellipse cx="43" cy="36" rx="10" ry="5" fill="#ffffff" opacity="0.35" transform="rotate(-20 43 36)" />
+            <circle cx="62" cy="24" r="3" fill="${c2}" opacity="0.85" />
+            <circle cx="70" cy="34" r="2" fill="${c2}" opacity="0.7" />
+          </svg>
+        `;
+      }
+      if (category === 'lines') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 90 90" class="fish-25d-shadow mx-auto">
+            <defs>
+              <linearGradient id="lineG_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${c2}" />
+                <stop offset="55%" stop-color="${c1}" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="45" cy="80" rx="24" ry="5" fill="#020617" opacity="0.5" />
+            <ellipse cx="45" cy="64" rx="22" ry="7" fill="#334155" stroke="#0f172a" stroke-width="1.5" />
+            <rect x="29" y="28" width="32" height="36" rx="4" fill="url(#lineG_${uid})" stroke="#0f172a" stroke-width="1.5" />
+            <line x1="29" y1="36" x2="61" y2="36" stroke="#ffffff" stroke-width="1.2" opacity="0.35" />
+            <line x1="29" y1="45" x2="61" y2="45" stroke="#ffffff" stroke-width="1.2" opacity="0.35" />
+            <line x1="29" y1="54" x2="61" y2="54" stroke="#ffffff" stroke-width="1.2" opacity="0.35" />
+            <ellipse cx="45" cy="28" rx="22" ry="7" fill="#475569" stroke="#0f172a" stroke-width="1.5" />
+            <ellipse cx="45" cy="28" rx="8" ry="3" fill="#0f172a" />
+            <path d="M61,42 Q76,42 74,62" stroke="${c2}" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          </svg>
+        `;
+      }
+      if (category === 'anglers') {
+        const hat = item.hatColor || '#fde047';
+        const shirt = item.shirtColor || '#dc2626';
+        const skin = item.skinColor || '#f59e0b';
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 90 90" class="fish-25d-shadow mx-auto">
+            <ellipse cx="45" cy="81" rx="22" ry="5" fill="#020617" opacity="0.5" />
+            <path d="M26,75 C26,56 64,56 64,75 Z" fill="${shirt}" stroke="#0f172a" stroke-width="1.5" />
+            <circle cx="45" cy="43" r="13" fill="${skin}" stroke="#0f172a" stroke-width="1.5" />
+            <circle cx="41" cy="42" r="1.8" fill="#0f172a" />
+            <circle cx="49" cy="42" r="1.8" fill="#0f172a" />
+            <path d="M41,47 Q45,50 49,47" stroke="#0f172a" stroke-width="1.6" fill="none" stroke-linecap="round" />
+            <polygon points="45,15 18,34 72,34" fill="${hat}" stroke="#0f172a" stroke-width="1.5" />
+          </svg>
+        `;
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 90 90" class="fish-25d-shadow mx-auto">
+          <defs>
+            <linearGradient id="hookG_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c2}" />
+              <stop offset="60%" stop-color="${c1}" />
+              <stop offset="100%" stop-color="#0f172a" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="45" cy="80" rx="20" ry="5" fill="#020617" opacity="0.5" />
+          <circle cx="48" cy="20" r="5" fill="none" stroke="${c2}" stroke-width="3" />
+          <path d="M48,25 L48,54 C48,68 28,68 28,54 L28,44 L35,50" fill="none" stroke="url(#hookG_${uid})" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      `;
+    }
+
+    // ==================== FISHING ENGINE & CANVAS 2.5D ANIMATION ====================
+    const canvas = document.getElementById('fishingCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let fishingState = 'IDLE'; // IDLE | CASTING | WAITING | BITING
+    let biteTimer = null;
+    let ambientFish = [];
+    let ripples = [];
+    let splashParticles = [];
+    let bobberPos = { x: 0.62, y: 0.58, vy: 0 };
+    let rodBend = 0;
+
+    // Reel Minigame State
+    let currentHookedFish = null;
+    let catchProgress = 30;
+    let tension = 45;
+    let isHoldingReel = false;
+    let fishPullDirection = 1;
+    let fishPullTimer = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function initAmbientFish() {
+      ambientFish = [];
+      for (let i = 0; i < 8; i++) {
+        ambientFish.push({
+          x: Math.random(),
+          depth: 0.15 + Math.random() * 0.78,
+          speed: (0.00025 + Math.random() * 0.00045) * (Math.random() > 0.5 ? 1 : -1),
+          baseSize: 16 + Math.random() * 14,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function addRipple(normX, normY, maxR = 45) {
+      ripples.push({ x: normX, y: normY, r: 4, maxR, alpha: 0.85 });
+    }
+
+    function addSplash(normX, normY, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI * Math.random();
+        const spd = 2 + Math.random() * 4.5;
+        splashParticles.push({
+          x: normX,
+          y: normY,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 1.5,
+          alpha: 1,
+          size: 2.5 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function drawScene(time) {
+      const w = canvas.width / window.devicePixelRatio;
+      const h = canvas.height / window.devicePixelRatio;
+      const { loc, angler } = getEquippedGear();
+      const horizonY = h * 0.42;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Sky & Hills (or Custom Location Background Asset)
+      const bgImg = LOADED_IMAGES[`scene:bg_${loc.id}`];
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, w, horizonY + 8);
+      } else {
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        skyGrad.addColorStop(0, loc.skyTop);
+        skyGrad.addColorStop(1, loc.skyBottom);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, horizonY);
+
+        // Sun / Moon Disc
+        ctx.save();
+        const sunGrad = ctx.createRadialGradient(w * 0.78, horizonY * 0.34, 4, w * 0.78, horizonY * 0.34, 42);
+        sunGrad.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+        sunGrad.addColorStop(0.5, 'rgba(253, 224, 71, 0.35)');
+        sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath();
+        ctx.arc(w * 0.78, horizonY * 0.34, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Distant Hills / Islands (2.5D Layered Parallax)
+        ctx.fillStyle = loc.hillColor;
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        ctx.quadraticCurveTo(w * 0.22, horizonY - 46, w * 0.46, horizonY);
+        ctx.quadraticCurveTo(w * 0.72, horizonY - 58, w, horizonY - 12);
+        ctx.lineTo(w, horizonY);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.32, horizonY);
+        ctx.quadraticCurveTo(w * 0.56, horizonY - 34, w * 0.85, horizonY);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 2. 2.5D Perspective Water Surface
+      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      waterGrad.addColorStop(0, loc.waterTop);
+      waterGrad.addColorStop(1, loc.waterBottom);
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      // Natural Water Shimmer Waves (Non-grid organic ripples)
+      ctx.save();
+      for (let i = 0; i < 14; i++) {
+        const wy = horizonY + 12 + ((i * 23 + time * 0.015) % (h - horizonY - 16));
+        const depthT = (wy - horizonY) / (h - horizonY);
+        const wx = ((i * 137 + Math.sin(time * 0.001 + i) * 35) % (w + 80)) - 40;
+        const ww = 30 + depthT * 75;
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.04 + depthT * 0.05})`;
+        ctx.beginPath();
+        ctx.ellipse(wx, wy, ww, 1.5 + depthT * 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Ambient 2.5D Swimming Fish Silhouettes (Scaled by depth)
+      ambientFish.forEach(af => {
+        af.x += af.speed;
+        if (af.x > 1.12) af.x = -0.12;
+        if (af.x < -0.12) af.x = 1.12;
+
+        const fy = horizonY + 18 + af.depth * (h - horizonY - 34) + Math.sin(time * 0.003 + af.phase) * 3;
+        const fx = af.x * w;
+        const scale = 0.55 + af.depth * 0.75;
+        const dir = af.speed >= 0 ? 1 : -1;
+
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.scale(dir * scale, scale * 0.85);
+        ctx.fillStyle = `rgba(2, 6, 23, ${0.18 + af.depth * 0.16})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, af.baseSize, af.baseSize * 0.42, 0, 0, Math.PI * 2);
+        ctx.moveTo(-af.baseSize * 0.85, 0);
+        ctx.lineTo(-af.baseSize * 1.45, -af.baseSize * 0.42);
+        ctx.lineTo(-af.baseSize * 1.45, af.baseSize * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 4. Water Ripples (2.5D Perspective Ellipses)
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 0.65;
+        rp.alpha -= 0.015;
+        if (rp.alpha <= 0) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(224, 242, 254, ${rp.alpha})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(rp.x * w, rp.y * h, rp.r, rp.r * 0.36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5. 2.5D Isometric Wooden Pier (Left Foreground)
+      const pierImg = LOADED_IMAGES['scene:pier'];
+      if (pierImg) {
+        ctx.drawImage(pierImg, 0, h * 0.48, w * 0.34, h * 0.52);
+      } else {
+        // Support Posts in Water
+        ctx.fillStyle = '#291509';
+        ctx.fillRect(w * 0.06, h * 0.68, 12, h * 0.32);
+        ctx.fillRect(w * 0.21, h * 0.68, 12, h * 0.32);
+
+        // Pier Side Thickness (2.5D Extrusion)
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.66);
+        ctx.lineTo(w * 0.27, h * 0.66);
+        ctx.lineTo(w * 0.27, h * 0.71);
+        ctx.lineTo(0, h * 0.71);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pier Top Deck
+        const deckGrad = ctx.createLinearGradient(0, h * 0.57, w * 0.27, h * 0.66);
+        deckGrad.addColorStop(0, '#92400e');
+        deckGrad.addColorStop(1, '#78350f');
+        ctx.fillStyle = deckGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.57);
+        ctx.lineTo(w * 0.22, h * 0.57);
+        ctx.lineTo(w * 0.27, h * 0.66);
+        ctx.lineTo(0, h * 0.66);
+        ctx.closePath();
+        ctx.fill();
+
+        // Wooden Plank Lines
+        ctx.strokeStyle = 'rgba(28, 10, 0, 0.45)';
+        ctx.lineWidth = 1.5;
+        for (let p = 0.04; p < 0.25; p += 0.042) {
+          ctx.beginPath();
+          ctx.moveTo(w * p, h * 0.57);
+          ctx.lineTo(w * (p + 0.03), h * 0.66);
+          ctx.stroke();
+        }
+      }
+
+      // 6. 2.5D Angler Character on Pier
+      const anglerX = w * 0.16;
+      const anglerY = h * 0.61;
+      const fisherImg = LOADED_IMAGES['scene:fisherman'];
+
+      // Ground Shadow
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.4)';
+      ctx.beginPath();
+      ctx.ellipse(anglerX, anglerY + 4, 22, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (fisherImg) {
+        ctx.drawImage(fisherImg, anglerX - 28, anglerY - 68, 56, 70);
+      } else {
+        // Torso
+        ctx.fillStyle = angler.shirtColor || '#dc2626';
+        ctx.beginPath();
+        ctx.roundRect(anglerX - 13, anglerY - 38, 26, 34, 8);
+        ctx.fill();
+        // Head
+        ctx.fillStyle = angler.skinColor || '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(anglerX, anglerY - 48, 10, 0, Math.PI * 2);
+        ctx.fill();
+        // Traditional Caping Hat
+        ctx.fillStyle = angler.hatColor || '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(anglerX, anglerY - 68);
+        ctx.lineTo(anglerX - 20, anglerY - 52);
+        ctx.lineTo(anglerX + 20, anglerY - 52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // 7. Fishing Rod & Line
+      const rodStartX = anglerX + 10;
+      const rodStartY = anglerY - 26;
+      const targetBend = fishingState === 'BITING' ? 28 + Math.sin(time * 0.03) * 8 : (fishingState === 'WAITING' ? 6 : 0);
+      rodBend += (targetBend - rodBend) * 0.15;
+
+      const rodTipX = rodStartX + w * 0.15;
+      const rodTipY = rodStartY - h * 0.22 + rodBend;
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rodStartX, rodStartY);
+      ctx.quadraticCurveTo(rodStartX + w * 0.08, rodStartY - h * 0.16, rodTipX, rodTipY);
+      ctx.stroke();
+
+      // 8. Bobber & Fishing Line (When Casted)
+      if (fishingState === 'WAITING' || fishingState === 'BITING') {
+        const bobOffset = fishingState === 'BITING'
+          ? Math.sin(time * 0.045) * 6
+          : Math.sin(time * 0.005) * 2.5;
+        const bx = bobberPos.x * w + (fishingState === 'BITING' ? Math.cos(time * 0.04) * 5 : 0);
+        const by = bobberPos.y * h + bobOffset;
+
+        if (fishingState === 'WAITING' && Math.random() < 0.03) {
+          addRipple(bobberPos.x, bobberPos.y, 26);
+        }
+        if (fishingState === 'BITING' && Math.random() < 0.25) {
+          addRipple(bobberPos.x, bobberPos.y, 44);
+        }
+
+        // Line from Rod Tip to Bobber
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.78)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(rodTipX, rodTipY);
+        ctx.quadraticCurveTo((rodTipX + bx) * 0.5, Math.max(rodTipY, by) + 12, bx, by);
+        ctx.stroke();
+
+        // Bobber
+        const bobImg = LOADED_IMAGES['scene:bobber'];
+        if (bobImg) {
+          ctx.drawImage(bobImg, bx - 12, by - 14, 24, 28);
+        } else {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(bx, by - 3, 6, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(bx, by - 3, 6, 0, Math.PI);
+          ctx.fill();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      // 9. Splash Droplets
+      for (let i = splashParticles.length - 1; i >= 0; i--) {
+        const sp = splashParticles[i];
+        sp.x += sp.vx / w;
+        sp.y += sp.vy / h;
+        sp.vy += 0.25;
+        sp.alpha -= 0.03;
+        if (sp.alpha <= 0) {
+          splashParticles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(224, 242, 254, ${sp.alpha})`;
+        ctx.beginPath();
+        ctx.arc(sp.x * w, sp.y * h, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // ==================== CORE FISHING GAMEPLAY ====================
+    function updateMainButton() {
+      const btn = document.getElementById('mainActionBtn');
+      const icon = document.getElementById('mainBtnIcon');
+      const text = document.getElementById('mainBtnText');
+      const banner = document.getElementById('canvasStatusBanner');
+
+      if (fishingState === 'IDLE') {
+        btn.className = 'btn-game w-full sm:w-auto min-w-[260px] bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-game text-lg sm:text-xl tracking-wide py-3.5 px-8 rounded-2xl shadow-xl flex items-center justify-center gap-3 border border-sky-300/30';
+        icon.className = 'fa-solid fa-water';
+        text.textContent = 'LEMPAR KAIL';
+        banner.textContent = 'Tekan "Lempar Kail" (atau Spasi) untuk memancing!';
+      } else if (fishingState === 'WAITING') {
+        btn.className = 'btn-game w-full sm:w-auto min-w-[260px] bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 text-amber-300 font-game text-lg sm:text-xl tracking-wide py-3.5 px-8 rounded-2xl shadow-xl flex items-center justify-center gap-3 border border-slate-600';
+        icon.className = 'fa-solid fa-hourglass-half animate-spin';
+        text.textContent = 'MENUNGGU SAMBARAN...';
+        banner.textContent = 'Pelampung di air... Tunggu ikan menyambar umpanmu!';
+      } else if (fishingState === 'BITING') {
+        btn.className = 'btn-game w-full sm:w-auto min-w-[260px] bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-game text-lg sm:text-xl tracking-wide py-3.5 px-8 rounded-2xl shadow-xl flex items-center justify-center gap-3 border-2 border-yellow-200 animate-pulse';
+        icon.className = 'fa-solid fa-hand-fist';
+        text.textContent = 'TAHAN UNTUK TARIK!';
+        banner.textContent = 'Tahan tombol tarik agar jarum tetap berada di Zona Hijau!';
+      }
+    }
+
+    function handleMainButtonClick() {
+      if (fishingState === 'IDLE') {
+        castLine();
+      } else if (fishingState === 'WAITING') {
+        clearTimeout(biteTimer);
+        fishingState = 'IDLE';
+        updateMainButton();
+        showToast('Kail ditarik kembali.', 'info');
+      }
+    }
+
+    function castLine() {
+      if (fishingState !== 'IDLE') return;
+      const { bait } = getEquippedGear();
+
+      if (!bait.infinite) {
+        const count = state.baitInventory[bait.id] || 0;
+        if (count <= 0) {
+          state.equippedBait = 'bait_pelet';
+          showToast('Umpan habis! Beralih otomatis ke Pelet Ikan.', 'warning');
+          updateHUD();
+        } else {
+          state.baitInventory[bait.id] = count - 1;
+        }
+      }
+
+      if (state.vipCastsLeft > 0) {
+        state.vipCastsLeft--;
+      }
+
+      fishingState = 'WAITING';
+      bobberPos = { x: 0.52 + Math.random() * 0.26, y: 0.55 + Math.random() * 0.16, vy: 0 };
+      playSplashSound();
+      addSplash(bobberPos.x, bobberPos.y, 16);
+      addRipple(bobberPos.x, bobberPos.y, 48);
+      updateHUD();
+      updateMainButton();
+
+      const baseDelay = 2000 + Math.random() * 2500;
+      const waitMs = Math.max(900, baseDelay / bait.biteSpeed);
+      biteTimer = setTimeout(triggerFishBite, waitMs);
+    }
+
+    function rollFishForLocation() {
+      const { loc } = getEquippedGear();
+      const luck = getTotalLuck();
+      const pool = FISH_DB.filter(f => f.locations.includes(loc.id));
+      const candidates = pool.length > 0 ? pool : FISH_DB;
+
+      const rarityWeights = {
+        Biasa: Math.max(12, 100 - luck * 0.45),
+        TidakUmum: 45 + luck * 0.25,
+        Langka: 18 + luck * 0.35,
+        Epik: 7 + luck * 0.24,
+        Legendaris: 2.2 + luck * 0.12,
+        Mitos: 0.4 + luck * 0.045
+      };
+
+      const weighted = candidates.map(fish => ({
+        fish,
+        w: rarityWeights[fish.rarity] || 10
+      }));
+      const totalW = weighted.reduce((acc, item) => acc + item.w, 0);
+      let r = Math.random() * totalW;
+      for (const item of weighted) {
+        if (r < item.w) return item.fish;
+        r -= item.w;
+      }
+      return candidates[0];
+    }
+
+    function triggerFishBite() {
+      if (fishingState !== 'WAITING') return;
+      fishingState = 'BITING';
+      currentHookedFish = rollFishForLocation();
+      catchProgress = 32;
+      tension = 45;
+      isHoldingReel = false;
+      fishPullTimer = 0;
+
+      const { line } = getEquippedGear();
+      const zoneW = Math.min(76, line.zoneWidth + (state.vipCastsLeft > 0 ? 6 : 0));
+      const zoneLeft = Math.max(12, 50 - zoneW / 2);
+      const sweetEl = document.getElementById('sweetSpotZone');
+      sweetEl.style.left = `${zoneLeft}%`;
+      sweetEl.style.width = `${zoneW}%`;
+
+      const fightLabels = {
+        1: 'Perlawanan Ringan',
+        2: 'Perlawanan Sedang',
+        3: 'Tarikan Kuat!',
+        4: 'Perlawanan Ganas!',
+        5: 'TARIKAN MONSTER!',
+        6: 'KEKUATAN LEGENDA!',
+        7: 'AMUKAN MITOS!'
+      };
+      const lvl = Math.min(7, Math.max(1, Math.round(currentHookedFish.fight)));
+      document.getElementById('fishFightLabel').textContent = fightLabels[lvl] || 'Tarikan Kuat!';
+
+      document.getElementById('reelMinigameUI').classList.remove('hidden');
+      playBiteSound();
+      addSplash(bobberPos.x, bobberPos.y, 22);
+      updateMainButton();
+    }
+
+    function startReeling(e) {
+      if (e && e.cancelable) e.preventDefault();
+      if (fishingState === 'BITING') {
+        isHoldingReel = true;
+      }
+    }
+
+    function stopReeling(e) {
+      if (e && e.cancelable) e.preventDefault();
+      isHoldingReel = false;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat) {
+        const anyModalOpen = ['shopModal', 'mapModal', 'questModal', 'vipModal', 'dexModal', 'catchModal', 'assetModal', 'topupModal']
+          .some(id => !document.getElementById(id).classList.contains('hidden'));
+        if (anyModalOpen) return;
+        e.preventDefault();
+        if (fishingState === 'IDLE') castLine();
+        else if (fishingState === 'BITING') isHoldingReel = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        isHoldingReel = false;
+      }
+    });
+
+    function updateMinigame(dt) {
+      if (fishingState !== 'BITING' || !currentHookedFish) return;
+      const { rod, line, hook, angler } = getEquippedGear();
+
+      fishPullTimer -= dt;
+      if (fishPullTimer <= 0) {
+        fishPullTimer = 0.4 + Math.random() * 0.7;
+        fishPullDirection = Math.random() > 0.35 ? 1 : -0.6;
+      }
+
+      const fishFight = currentHookedFish.fight;
+      const pullForce = (18 + fishFight * 5.5) * fishPullDirection;
+      const reelForce = isHoldingReel ? (46 + (rod.power + (angler.powerBonus || 0)) * 3.5) : -34;
+
+      tension += (reelForce + pullForce * 0.55) * dt;
+      tension = Math.max(0, Math.min(100, tension));
+
+      const zoneW = Math.min(76, line.zoneWidth + (state.vipCastsLeft > 0 ? 6 : 0));
+      const zoneLeft = Math.max(12, 50 - zoneW / 2);
+      const zoneRight = zoneLeft + zoneW;
+      const inSweetSpot = tension >= zoneLeft && tension <= zoneRight;
+
+      const catchRate = (16 + (rod.power + (angler.powerBonus || 0)) * 3.2) * hook.catchSpeed;
+      if (inSweetSpot) {
+        catchProgress += catchRate * dt;
+      } else if (tension > zoneRight) {
+        catchProgress += (catchRate * 0.35) * dt;
+      } else {
+        catchProgress -= (10 + fishFight * 1.8) * dt;
+      }
+
+      document.getElementById('catchProgressBar').style.width = `${Math.max(0, Math.min(100, catchProgress))}%`;
+      document.getElementById('catchProgressText').textContent = `${Math.round(Math.max(0, Math.min(100, catchProgress)))}%`;
+      document.getElementById('tensionNeedle').style.left = `${tension}%`;
+
+      const tensionTextEl = document.getElementById('tensionValueText');
+      if (tension >= 96) {
+        tensionTextEl.textContent = 'BAHAYA PUTUS!';
+        tensionTextEl.className = 'font-bold text-rose-400';
+      } else if (inSweetSpot) {
+        tensionTextEl.textContent = 'Zona Hijau (Ideal)';
+        tensionTextEl.className = 'font-bold text-emerald-400';
+      } else {
+        tensionTextEl.textContent = tension < zoneLeft ? 'Senar Kendur' : 'Terlalu Tegang';
+        tensionTextEl.className = 'font-bold text-amber-300';
+      }
+
+      if (tension >= 100) {
+        endFishingAttempt(false, 'Senar putus karena tarikan terlalu tegang!');
+      } else if (catchProgress <= 0) {
+        endFishingAttempt(false, 'Ikan berhasil melepaskan diri dari kail!');
+      } else if (catchProgress >= 100) {
+        endFishingAttempt(true);
+      }
+    }
+
+    function endFishingAttempt(success, failReason = '') {
+      document.getElementById('reelMinigameUI').classList.add('hidden');
+      isHoldingReel = false;
+      fishingState = 'IDLE';
+      updateMainButton();
+
+      if (!success) {
+        playTone(150, 'sawtooth', 0.25, 0.14);
+        showToast(failReason, 'error');
+        currentHookedFish = null;
+        return;
+      }
+
+      const fish = currentHookedFish;
+      currentHookedFish = null;
+      const weight = +(fish.minW + Math.random() * (fish.maxW - fish.minW)).toFixed(2);
+      const weightMult = 0.85 + (weight / Math.max(0.5, fish.maxW)) * 0.55;
+      const vipMult = state.vipCastsLeft > 0 ? 1.35 : 1.0;
+      const sellPrice = Math.round(fish.basePrice * weightMult * vipMult);
+
+      const catchRecord = {
+        uid: Date.now() + Math.random(),
+        fishId: fish.id,
+        name: fish.name,
+        rarity: fish.rarity,
+        weight,
+        price: sellPrice
+      };
+
+      state.bucket.unshift(catchRecord);
+
+      if (!state.dex[fish.id]) {
+        state.dex[fish.id] = { count: 0, maxWeight: 0 };
+      }
+      state.dex[fish.id].count += 1;
+      if (weight > state.dex[fish.id].maxWeight) {
+        state.dex[fish.id].maxWeight = weight;
+      }
+
+      // Update Daily, Weekly & Monthly Quest Stats
+      const rRank = { Biasa: 1, TidakUmum: 2, Langka: 3, Epik: 4, Legendaris: 5, Mitos: 6 }[fish.rarity] || 1;
+      state.stats.dailyCaught += 1;
+      state.stats.weeklyCaught += 1;
+      state.stats.monthlyCaught += 1;
+      state.stats.dailyWeight = +(state.stats.dailyWeight + weight).toFixed(2);
+      state.stats.weeklyWeight = +(state.stats.weeklyWeight + weight).toFixed(2);
+      state.stats.monthlyWeight = +(state.stats.monthlyWeight + weight).toFixed(2);
+
+      if (rRank >= 2) state.stats.dailyUncommonPlus += 1;
+      if (rRank >= 3) {
+        state.stats.dailyRarePlus += 1;
+        state.stats.weeklyRarePlus += 1;
+      }
+      if (rRank >= 4) {
+        state.stats.weeklyEpicPlus += 1;
+        state.stats.monthlyEpicPlus += 1;
+      }
+      if (rRank >= 5) {
+        state.stats.monthlyLegendPlus += 1;
+      }
+      if (rRank >= 6) {
+        state.stats.monthlyMythic += 1;
+      }
+
+      saveState();
+      syncProgressToPortal();
+      if (state.stats.monthlyCaught === 1) {
+        unlockPortalAchievement('ach_mancing_first', 'Tangkapan Pertama Nusantara', 'Berhasil memancing ikan pertama di Mancing Mania Nusantara!');
+      }
+      if (rRank >= 5) {
+        unlockPortalAchievement('ach_mancing_legend', 'Pemburu Legenda Samudra', `Menangkap spesies ${fish.rarity}: ${fish.name}!`);
+      }
+      updateHUD();
+      playCatchSound(rRank >= 3);
+      addSplash(bobberPos.x, bobberPos.y, 26);
+
+      // Show Catch Popup
+      const rarityLabelMap = {
+        Biasa: 'Biasa',
+        TidakUmum: 'Tidak Umum',
+        Langka: 'Langka',
+        Epik: 'Epik',
+        Legendaris: 'Legendaris',
+        Mitos: 'Sangat Langka (Mitos)'
+      };
+      const tagEl = document.getElementById('catchRarityTag');
+      tagEl.textContent = rarityLabelMap[fish.rarity] || fish.rarity;
+      tagEl.className = `inline-block text-xs font-extrabold px-3 py-1 rounded-full border mb-3 uppercase tracking-wider rarity-${fish.rarity}`;
+
+      document.getElementById('catchFishArt').innerHTML = createFishSVG(fish, 96);
+      document.getElementById('catchFishName').textContent = fish.name;
+      const habNames = fish.locations.map(lid => (LOCATIONS.find(l => l.id === lid) || {}).name || lid).join(', ');
+      document.getElementById('catchFishOrigin').textContent = `Habitat: ${habNames}`;
+      document.getElementById('catchFishDesc').textContent = fish.desc;
+      document.getElementById('catchFishWeight').textContent = `${weight} kg`;
+      document.getElementById('catchFishPrice').textContent = formatRupiah(sellPrice);
+
+      openModal('catchModal');
+    }
+
+    function sellAllFish() {
+      if (state.bucket.length === 0) {
+        showToast('Ember tangkapan masih kosong!', 'info');
+        return;
+      }
+      const total = state.bucket.reduce((sum, item) => sum + item.price, 0);
+      const count = state.bucket.length;
+      state.money += total;
+      state.bucket = [];
+      state.stats.dailyEarned += total;
+      state.stats.weeklyEarned += total;
+      state.stats.monthlyEarned += total;
+      saveState();
+      updateHUD();
+      playCoinSound();
+      showToast(`Berhasil menjual ${count} tangkapan senilai ${formatRupiah(total)}!`, 'success');
+    }
+
+    // ==================== HUD & MODAL RENDERERS ====================
+    function updateHUD() {
+      const { rod, line, hook, bait, loc } = getEquippedGear();
+      document.getElementById('currentLocationName').textContent = loc.name;
+      document.getElementById('statLuck').textContent = `+${getTotalLuck()}%`;
+      document.getElementById('statMoney').textContent = formatRupiah(state.money);
+
+      const shopMoneyEl = document.getElementById('shopStatMoney');
+      if (shopMoneyEl) shopMoneyEl.textContent = formatRupiah(state.money);
+      const topupBalEl = document.getElementById('topupCurrentBalance');
+      if (topupBalEl) topupBalEl.textContent = formatRupiah(state.money);
+
+      document.getElementById('hudRod').textContent = rod.name;
+      document.getElementById('hudLine').textContent = line.name;
+      document.getElementById('hudHook').textContent = hook.name;
+      const baitCountText = bait.infinite ? '∞' : (state.baitInventory[bait.id] || 0);
+      document.getElementById('hudBait').textContent = `${bait.name} (${baitCountText})`;
+
+      const vipHeader = document.getElementById('vipHeaderBadge');
+      const canvasVip = document.getElementById('canvasVipStatus');
+      const modalVipCount = document.getElementById('modalVipCount');
+      if (state.vipCastsLeft > 0) {
+        vipHeader.classList.remove('hidden');
+        canvasVip.classList.remove('hidden');
+        document.getElementById('vipTimerText').textContent = `Sisa: ${state.vipCastsLeft} Lemparan`;
+        if (modalVipCount) modalVipCount.textContent = `AKTIF — Sisa ${state.vipCastsLeft} Lemparan (+70% Luck)`;
+      } else {
+        vipHeader.classList.add('hidden');
+        canvasVip.classList.add('hidden');
+        if (modalVipCount) modalVipCount.textContent = 'Tidak Aktif (0 Lemparan)';
+      }
+
+      document.getElementById('bucketCount').textContent = state.bucket.length;
+      const totalBucketVal = state.bucket.reduce((s, i) => s + i.price, 0);
+      document.getElementById('bucketValueTotal').textContent = `Estimasi Jual: ${formatRupiah(totalBucketVal)}`;
+
+      const listEl = document.getElementById('recentCatchList');
+      if (state.bucket.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-slate-500 italic px-2">Belum ada ikan di ember. Ayo lempar kailmu!</div>`;
+      } else {
+        listEl.innerHTML = state.bucket.slice(0, 15).map(item => {
+          const fishObj = FISH_DB.find(f => f.id === item.fishId) || FISH_DB[0];
+          return `
+            <div class="shrink-0 bg-slate-800/90 border border-slate-700 rounded-xl p-2 flex items-center gap-2 min-w-[165px]">
+              <div class="w-10 h-10 rounded-lg bg-slate-900 flex items-center justify-center">
+                ${createFishSVG(fishObj, 38)}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate max-w-[105px]">${item.name}</div>
+                <div class="text-[10px] text-slate-400">${item.weight} kg</div>
+                <div class="text-[11px] font-extrabold text-amber-400">${formatRupiah(item.price)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      updateQuestNotificationBadge();
+    }
+
+    function openModal(id) {
+      if (id === 'assetModal' && !isPortalAdmin()) {
+        showToast('Akses ditolak! Manajer aset gambar hanya untuk Admin Portal.', 'error');
+        return;
+      }
+      if (id === 'shopModal') renderShop();
+      if (id === 'mapModal') renderLocations();
+      if (id === 'questModal') renderQuests();
+      if (id === 'dexModal') renderDex();
+      if (id === 'assetModal') populateAssetTargetSelect();
+      if (id === 'topupModal') renderTopupPortal();
+      updateHUD();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== SHOP RENDER & ACTIONS ====================
+    function switchShopTab(tab) {
+      currentShopTab = tab;
+      document.querySelectorAll('.shop-tab').forEach(btn => {
+        btn.className = 'shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.className = 'shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950';
+      }
+      renderShop();
+    }
+
+    function renderShop() {
+      const container = document.getElementById('shopItemsContainer');
+      const items = SHOP_DATA[currentShopTab] || [];
+
+      container.innerHTML = items.map(item => {
+        let isOwned = false;
+        let isEquipped = false;
+        let statBadges = '';
+
+        if (currentShopTab === 'rods') {
+          isOwned = state.ownedRods.includes(item.id);
+          isEquipped = state.equippedRod === item.id;
+          statBadges = `<span class="text-[11px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded font-bold">Tenaga ${item.power}x</span> <span class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">+${item.luck}% Hoki</span>`;
+        } else if (currentShopTab === 'baits') {
+          const qty = item.infinite ? '∞' : (state.baitInventory[item.id] || 0);
+          isOwned = item.infinite || qty > 0;
+          isEquipped = state.equippedBait === item.id;
+          statBadges = `<span class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">+${item.luck}% Hoki</span> <span class="text-[11px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-bold">Stok: ${qty}</span>`;
+        } else if (currentShopTab === 'lines') {
+          isOwned = state.ownedLines.includes(item.id);
+          isEquipped = state.equippedLine === item.id;
+          statBadges = `<span class="text-[11px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-bold">Zona Aman ${item.zoneWidth}%</span>`;
+        } else if (currentShopTab === 'hooks') {
+          isOwned = state.ownedHooks.includes(item.id);
+          isEquipped = state.equippedHook === item.id;
+          statBadges = `<span class="text-[11px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded font-bold">Tarik ${item.catchSpeed}x</span> <span class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">+${item.luck}% Hoki</span>`;
+        } else if (currentShopTab === 'anglers') {
+          isOwned = state.ownedAnglers.includes(item.id);
+          isEquipped = state.equippedAngler === item.id;
+          statBadges = `<span class="text-[11px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded font-bold">+${item.powerBonus} Tenaga</span> <span class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">+${item.luck}% Hoki</span>`;
+        }
+
+        let actionBtns = '';
+        if (currentShopTab === 'baits') {
+          const qty = item.infinite ? 999 : (state.baitInventory[item.id] || 0);
+          actionBtns = `
+            <div class="flex gap-1.5 mt-3">
+              ${!item.infinite ? `
+                <button onclick="buyShopItem('baits', '${item.id}')" class="btn-game flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2 px-2 rounded-xl text-xs">
+                  Beli +${item.qty} (${formatRupiah(item.price)})
+                </button>
+              ` : ''}
+              <button onclick="equipShopItem('baits', '${item.id}')" ${isEquipped || qty <= 0 ? 'disabled' : ''} class="btn-game ${item.infinite ? 'w-full' : 'px-3'} ${isEquipped ? 'bg-emerald-600 text-white' : 'bg-sky-600 hover:bg-sky-500 text-white'} font-bold py-2 rounded-xl text-xs">
+                ${isEquipped ? 'Dipakai' : 'Pasang'}
+              </button>
+            </div>
+          `;
+        } else if (isOwned) {
+          actionBtns = `
+            <button onclick="equipShopItem('${currentShopTab}', '${item.id}')" ${isEquipped ? 'disabled' : ''} class="btn-game w-full mt-3 ${isEquipped ? 'bg-emerald-600 text-white' : 'bg-sky-600 hover:bg-sky-500 text-white'} font-bold py-2 px-3 rounded-xl text-xs">
+              ${isEquipped ? '<i class="fa-solid fa-check mr-1"></i>Sedang Digunakan' : 'Gunakan Alat'}
+            </button>
+          `;
+        } else {
+          actionBtns = `
+            <button onclick="buyShopItem('${currentShopTab}', '${item.id}')" class="btn-game w-full mt-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2 px-3 rounded-xl text-xs">
+              Beli — ${formatRupiah(item.price)}
+            </button>
+          `;
+        }
+
+        return `
+          <div class="card-25d border ${isEquipped ? 'border-emerald-400/70' : 'border-slate-700/80'} rounded-2xl p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="item-pedestal-25d rounded-xl py-2 mb-2.5 flex items-center justify-center">
+                ${createGearSVG(currentShopTab, item, 62)}
+              </div>
+              <div class="font-bold text-sm text-white">${item.name}</div>
+              <div class="flex flex-wrap gap-1 my-1.5">${statBadges}</div>
+              <p class="text-xs text-slate-400 leading-relaxed">${item.desc}</p>
+            </div>
+            ${actionBtns}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyShopItem(category, id) {
+      const item = (SHOP_DATA[category] || []).find(i => i.id === id);
+      if (!item) return;
+
+      if (portalContext.isEmbedded && portalContext.user) {
+        if ((portalContext.user.balance || 0) < item.price) {
+          showToast('Saldo Dompet Portal tidak cukup! Silakan Top Up di Portal GameZone ID.', 'error');
+          return;
+        }
+        portalContext.pendingPurchase = { category, id };
+        window.parent.postMessage({
+          type: 'GZ_BUY_ITEM',
+          item: {
+            id: item.id,
+            name: category === 'baits' ? `${item.name} (+${item.qty || 10})` : item.name,
+            price: Number(item.price)
+          }
+        }, '*');
+        return;
+      }
+
+      if (state.money < item.price) {
+        showToast('Saldo Rupiah tidak cukup! Jual ikan atau Top Up saldo dulu.', 'error');
+        return;
+      }
+
+      completePurchasedItemLocally(category, id, true);
+    }
+
+    function equipShopItem(category, id) {
+      if (category === 'rods') state.equippedRod = id;
+      else if (category === 'lines') state.equippedLine = id;
+      else if (category === 'hooks') state.equippedHook = id;
+      else if (category === 'anglers') state.equippedAngler = id;
+      else if (category === 'baits') state.equippedBait = id;
+
+      saveState();
+      updateHUD();
+      renderShop();
+      playTone(620, 'sine', 0.08, 0.1);
+    }
+
+    // ==================== LOCATIONS / MAP RENDER & ACTIONS ====================
+    function renderLocations() {
+      const container = document.getElementById('locationsContainer');
+      container.innerHTML = LOCATIONS.map(loc => {
+        const isUnlocked = state.unlockedLocations.includes(loc.id);
+        const isCurrent = state.location === loc.id;
+        const fishCount = FISH_DB.filter(f => f.locations.includes(loc.id)).length;
+
+        let btnHTML = '';
+        if (isCurrent) {
+          btnHTML = `<button disabled class="btn-game w-full mt-3 bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs"><i class="fa-solid fa-location-dot mr-1"></i>Sedang Memancing Di Sini</button>`;
+        } else if (isUnlocked) {
+          btnHTML = `<button onclick="travelToLocation('${loc.id}')" class="btn-game w-full mt-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-2 rounded-xl text-xs">Pindah ke Spot Ini</button>`;
+        } else {
+          btnHTML = `<button onclick="travelToLocation('${loc.id}')" class="btn-game w-full mt-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2 rounded-xl text-xs"><i class="fa-solid fa-lock-open mr-1"></i>Buka Akses (${formatRupiah(loc.unlockCost)})</button>`;
+        }
+
+        return `
+          <div class="card-25d border ${isCurrent ? 'border-emerald-400' : 'border-slate-700'} rounded-2xl p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="h-14 rounded-xl mb-2.5 overflow-hidden relative border border-white/10" style="background: linear-gradient(180deg, ${loc.skyTop} 0%, ${loc.skyBottom} 48%, ${loc.waterTop} 50%, ${loc.waterBottom} 100%);">
+                <span class="absolute top-1.5 left-2 bg-slate-950/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${loc.region}</span>
+                <span class="absolute bottom-1.5 right-2 bg-emerald-950/85 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full">+${loc.luckBonus}% Hoki</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-bold text-sm text-white">${loc.name}</h4>
+                <span class="text-[11px] text-sky-300 font-semibold shrink-0">${fishCount} Spesies</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${loc.desc}</p>
+            </div>
+            ${btnHTML}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function travelToLocation(locId) {
+      const loc = LOCATIONS.find(l => l.id === locId);
+      if (!loc) return;
+
+      if (!state.unlockedLocations.includes(locId)) {
+        if (state.money < loc.unlockCost) {
+          showToast('Saldo Rupiah tidak cukup untuk membuka spot ini!', 'error');
+          return;
+        }
+        state.money -= loc.unlockCost;
+        state.unlockedLocations.push(locId);
+        playCoinSound();
+        showToast(`Spot baru "${loc.name}" berhasil dibuka!`, 'success');
+      } else {
+        showToast(`Berpindah ke ${loc.name}.`, 'info');
+      }
+
+      if (fishingState !== 'IDLE') {
+        clearTimeout(biteTimer);
+        fishingState = 'IDLE';
+        document.getElementById('reelMinigameUI').classList.add('hidden');
+        updateMainButton();
+      }
+
+      state.location = locId;
+      saveState();
+      updateHUD();
+      renderLocations();
+    }
+
+    // ==================== QUESTS (DAILY, WEEKLY, MONTHLY) ====================
+    function getQuestProgressValue(statKey) {
+      if (statKey === 'unlockedSpots') return state.unlockedLocations.length;
+      if (statKey === 'uniqueSpecies') return Object.keys(state.dex).length;
+      return state.stats[statKey] || 0;
+    }
+
+    function updateQuestNotificationBadge() {
+      const allQuests = [...QUEST_TEMPLATES.daily, ...QUEST_TEMPLATES.weekly, ...QUEST_TEMPLATES.monthly];
+      const hasClaimable = allQuests.some(q => !state.claimedQuests[q.id] && getQuestProgressValue(q.statKey) >= q.target);
+      const badge = document.getElementById('questBadge');
+      if (hasClaimable) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
+    }
+
+    function switchQuestTab(tab) {
+      currentQuestTab = tab;
+      ['daily', 'weekly', 'monthly'].forEach(t => {
+        const el = document.getElementById(`qtab-${t}`);
+        if (el) {
+          el.className = t === tab
+            ? 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950'
+            : 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        }
+      });
+      renderQuests();
+    }
+
+    function renderQuests() {
+      const container = document.getElementById('questsContainer');
+      const list = QUEST_TEMPLATES[currentQuestTab] || [];
+
+      container.innerHTML = list.map(q => {
+        const currentVal = getQuestProgressValue(q.statKey);
+        const pct = Math.min(100, Math.round((currentVal / q.target) * 100));
+        const isClaimed = !!state.claimedQuests[q.id];
+        const canClaim = !isClaimed && currentVal >= q.target;
+
+        return `
+          <div class="card-25d border ${canClaim ? 'border-amber-400' : 'border-slate-700'} rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <h4 class="font-bold text-sm text-white">${q.title}</h4>
+                <span class="text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full">
+                  +${formatRupiah(q.rewardMoney)} ${q.rewardVip > 0 ? `• +${q.rewardVip} Tiket VIP` : ''}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">${q.desc}</p>
+              <div class="mt-2">
+                <div class="flex justify-between text-[11px] text-slate-300 mb-1">
+                  <span>Progres: ${Math.min(currentVal, q.target).toLocaleString('id-ID')} / ${q.target.toLocaleString('id-ID')}</span>
+                  <span class="font-bold text-sky-300">${pct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width: ${pct}%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="shrink-0">
+              ${isClaimed
+                ? `<button disabled class="btn-game bg-slate-800 text-emerald-400 font-bold py-2 px-4 rounded-xl text-xs w-full sm:w-auto"><i class="fa-solid fa-circle-check mr-1"></i>Diklaim</button>`
+                : canClaim
+                  ? `<button onclick="claimQuest('${q.id}')" class="btn-game bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold py-2 px-4 rounded-xl text-xs w-full sm:w-auto animate-pulse">Klaim Hadiah!</button>`
+                  : `<button disabled class="btn-game bg-slate-800 text-slate-500 font-bold py-2 px-4 rounded-xl text-xs w-full sm:w-auto">Belum Selesai</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimQuest(questId) {
+      const all = [...QUEST_TEMPLATES.daily, ...QUEST_TEMPLATES.weekly, ...QUEST_TEMPLATES.monthly];
+      const q = all.find(item => item.id === questId);
+      if (!q || state.claimedQuests[questId]) return;
+      if (getQuestProgressValue(q.statKey) < q.target) return;
+
+      state.claimedQuests[questId] = true;
+      state.money += q.rewardMoney;
+      if (q.rewardVip > 0) state.vipCastsLeft += q.rewardVip;
+
+      saveState();
+      updateHUD();
+      renderQuests();
+      playCoinSound();
+      showToast(`Hadiah prestasi "${q.title}" berhasil diklaim!`, 'success');
+    }
+
+    // ==================== VIP PASS & PORTAL TOP UP ====================
+    function buyVipTicket(casts, cost) {
+      const vipId = casts >= 50 ? 'vip_50' : 'vip_15';
+      if (portalContext.isEmbedded && portalContext.user) {
+        if ((portalContext.user.balance || 0) < cost) {
+          showToast('Saldo Dompet Portal tidak cukup! Top Up di Portal GameZone ID.', 'error');
+          return;
+        }
+        portalContext.pendingPurchase = { category: 'vip', id: vipId };
+        window.parent.postMessage({
+          type: 'GZ_BUY_ITEM',
+          item: {
+            id: vipId,
+            name: casts >= 50 ? 'Pass VIP Sultan (50x +70% Luck)' : 'Tiket Pass VIP Harian (15x +70% Luck)',
+            price: Number(cost)
+          }
+        }, '*');
+        return;
+      }
+
+      if (state.money < cost) {
+        showToast('Saldo Rupiah tidak cukup! Gunakan Portal Top Up.', 'error');
+        return;
+      }
+      completePurchasedItemLocally('vip', vipId, true);
+    }
+
+    function renderTopupPortal() {
+      const pkgGrid = document.getElementById('topupPackagesGrid');
+      const mtdGrid = document.getElementById('topupMethodsGrid');
+
+      pkgGrid.innerHTML = TOPUP_PACKAGES.map(pkg => {
+        const selected = pkg.id === selectedTopupPackageId;
+        return `
+          <button onclick="selectTopupPackage('${pkg.id}')" class="card-25d text-left p-3 rounded-xl border-2 ${selected ? 'border-emerald-400 bg-emerald-950/30' : pkg.color} flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">${pkg.badge}</span>
+              ${selected ? '<i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>' : ''}
+            </div>
+            <div class="text-xs font-bold text-slate-200">${pkg.name}</div>
+            <div class="font-game text-sm sm:text-base text-amber-300 mt-0.5">${formatRupiah(pkg.amount)}</div>
+            <div class="text-[10px] text-emerald-400 font-semibold mt-1">+${formatRupiah(pkg.bonusMoney)} ${pkg.bonusVip > 0 ? `& +${pkg.bonusVip} VIP` : ''}</div>
+          </button>
+        `;
+      }).join('');
+
+      mtdGrid.innerHTML = TOPUP_METHODS.map(m => {
+        const selected = m.id === selectedTopupMethodId;
+        return `
+          <button onclick="selectTopupMethod('${m.id}')" class="p-2.5 rounded-xl border ${selected ? 'border-emerald-400 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 bg-slate-800/80 text-slate-300'} flex items-center justify-center gap-1.5 text-xs font-bold">
+            <i class="fa-solid ${m.icon}"></i>
+            <span>${m.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const curPkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
+      const curMtd = TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0];
+      document.getElementById('topupSummaryText').textContent = `${curPkg.name} — ${formatRupiah(curPkg.amount)} (${curMtd.name})`;
+      document.getElementById('topupBonusText').textContent = `Total Diterima: ${formatRupiah(curPkg.amount + curPkg.bonusMoney)}${curPkg.bonusVip > 0 ? ` + ${curPkg.bonusVip} Tiket VIP` : ''}`;
+    }
+
+    function selectTopupPackage(id) {
+      selectedTopupPackageId = id;
+      renderTopupPortal();
+    }
+
+    function selectTopupMethod(id) {
+      selectedTopupMethodId = id;
+      renderTopupPortal();
+    }
+
+    function processPortalTopup() {
+      const pkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
+      const totalAdd = pkg.amount + pkg.bonusMoney;
+      state.money += totalAdd;
+      if (pkg.bonusVip > 0) state.vipCastsLeft += pkg.bonusVip;
+
+      saveState();
+      updateHUD();
+      playCoinSound();
+      showToast(`Top Up Portal Berhasil! +${formatRupiah(totalAdd)} ditambahkan ke saldo.`, 'success');
+    }
+
+    function redeemPortalVoucher() {
+      const input = document.getElementById('topupPromoInput');
+      const code = (input.value || '').trim().toUpperCase();
+      if (!code) {
+        showToast('Masukkan kode voucher terlebih dahulu.', 'warning');
+        return;
+      }
+      if (state.redeemedVouchers[code]) {
+        showToast('Kode voucher ini sudah pernah digunakan!', 'error');
+        return;
+      }
+      const vouchers = {
+        NUSANTARA: { money: 150000, vip: 5, label: 'Rp 150.000 + 5 Tiket VIP' },
+        MANCING2026: { money: 250000, vip: 8, label: 'Rp 250.000 + 8 Tiket VIP' },
+        SULTAN: { money: 500000, vip: 15, label: 'Rp 500.000 + 15 Tiket VIP' }
+      };
+      const reward = vouchers[code];
+      if (!reward) {
+        showToast('Kode voucher tidak valid.', 'error');
+        return;
+      }
+      state.redeemedVouchers[code] = true;
+      state.money += reward.money;
+      state.vipCastsLeft += reward.vip;
+      input.value = '';
+      saveState();
+      updateHUD();
+      playCoinSound();
+      showToast(`Voucher ${code} berhasil diklaim (${reward.label})!`, 'success');
+    }
+
+    // ==================== ENCYCLOPEDIA (BUKU IKAN) ====================
+    function filterDex(rarity) {
+      currentDexFilter = rarity;
+      document.querySelectorAll('.dex-filter').forEach(btn => {
+        btn.classList.remove('bg-indigo-500', 'text-white');
+        btn.classList.add('bg-slate-800');
+      });
+      if (event && event.target) {
+        event.target.classList.remove('bg-slate-800');
+        event.target.classList.add('bg-indigo-500', 'text-white');
+      }
+      renderDex();
+    }
+
+    function renderDex() {
+      const unlockedCount = Object.keys(state.dex).length;
+      document.getElementById('dexProgress').textContent = `${unlockedCount}/${FISH_DB.length}`;
+
+      const filtered = currentDexFilter === 'ALL'
+        ? FISH_DB
+        : FISH_DB.filter(f => f.rarity === currentDexFilter);
+
+      const rarityLabelMap = {
+        Biasa: 'Biasa',
+        TidakUmum: 'Tidak Umum',
+        Langka: 'Langka',
+        Epik: 'Epik',
+        Legendaris: 'Legendaris',
+        Mitos: 'Mitos'
+      };
+
+      document.getElementById('dexContainer').innerHTML = filtered.map(fish => {
+        const entry = state.dex[fish.id];
+        const discovered = !!entry;
+
+        return `
+          <div class="card-25d border ${discovered ? 'border-slate-700' : 'border-slate-800/80 opacity-65'} rounded-2xl p-3 flex flex-col justify-between text-center">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full border rarity-${fish.rarity} mb-2">
+                ${rarityLabelMap[fish.rarity] || fish.rarity}
+              </span>
+              <div class="h-16 flex items-center justify-center ${discovered ? '' : 'brightness-0 invert opacity-25'}">
+                ${createFishSVG(fish, 68)}
+              </div>
+              <div class="font-bold text-xs text-white mt-1.5 line-clamp-2">${discovered ? fish.name : '??? (Belum Tertangkap)'}</div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-800 text-[10px] text-slate-400">
+              ${discovered
+                ? `<div>Tertangkap: <b class="text-white">${entry.count}x</b></div><div>Rekor Berat: <b class="text-amber-300">${entry.maxWeight} kg</b></div>`
+                : `<div>Habitat: ${(LOCATIONS.find(l => l.id === fish.locations[0]) || {}).name || 'Nusantara'}</div>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TOAST NOTIFICATION ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-400 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-400 text-rose-100',
+        warning: 'bg-amber-950/95 border-amber-400 text-amber-100',
+        info: 'bg-slate-900/95 border-sky-400 text-sky-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        info: 'fa-circle-info text-sky-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border ${colors[type] || colors.info} backdrop-blur-md px-3.5 py-2.5 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-semibold transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ==================== MAIN ANIMATION LOOP ====================
+    let lastFrameTime = 0;
+    function gameLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.1, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      updateMinigame(dt);
+      drawScene(timestamp);
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      initAmbientFish();
+      initCustomAssets();
+      updateAdminAssetLockUI();
+      registerAllShopItemsToPortal();
+      updateHUD();
+      updateMainButton();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
