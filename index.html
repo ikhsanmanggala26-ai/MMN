@@ -165,9 +165,10 @@
           <i id="soundIcon" class="fa-solid fa-volume-high text-sm"></i>
         </button>
 
-        <!-- Custom Visual Assets Manager Button (Khusus Admin Portal GameZone ID) -->
-        <button id="adminAssetBtn" onclick="openAssetManagerSecure()" class="hidden w-9 h-9 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-500/50 flex items-center justify-center text-amber-300 shadow-md" title="Atur Aset Gambar (Khusus Admin Portal)">
-          <i class="fa-solid fa-lock-open text-sm"></i>
+        <!-- Custom Visual Assets Manager Button (Admin Portal Only) -->
+        <button id="adminAssetBtn" onclick="openAssetManagerSecure()" class="hidden relative w-9 h-9 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-500/60 flex items-center justify-center text-amber-300 shadow-md" title="Manajer Aset Visual (Khusus Admin Portal)">
+          <i class="fa-solid fa-image text-sm"></i>
+          <i class="fa-solid fa-shield-halved text-[9px] text-amber-400 absolute -bottom-1 -right-1 bg-slate-950 rounded-full p-0.5"></i>
         </button>
       </div>
     </div>
@@ -270,136 +271,126 @@
                 <span id="tensionValueText" class="font-bold text-amber-300">Aman</span>
               </div>
               <div class="relative w-full h-5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
-                <div id="sweetSpotZone" class="absolute top-0 bottom-0 bg-emerald-500/35 border-x-2 border-emerald-400" style="left: 35%; width: 32%;"></div>
-                <div class="absolute top-0 bottom-0 right-0 w-[18%] bg-rose-600/40"></div>
+                <!-- Sweet Spot Green Zone -->
+                <div id="sweetSpotZone" class="absolute top-0 bottom-0 bg-emerald-500/45 border-x-2 border-emerald-300" style="left: 35%; width: 30%;"></div>
+                <!-- Needle Indicator -->
                 <div id="tensionNeedle" class="absolute top-0 bottom-0 w-2 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-75" style="left: 45%;"></div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ACTION CONTROLS ROW -->
-        <div class="flex flex-wrap items-center justify-center gap-2.5">
-          <button id="mainActionBtn" onmousedown="startReeling()" onmouseup="stopReeling()" ontouchstart="startReeling(event)" ontouchend="stopReeling(event)" onclick="handleMainButtonClick()" class="btn-game flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-sky-300/30">
+        <!-- PRIMARY ACTION BAR (OUTSIDE CANVAS) -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-3 shadow-lg">
+          <button id="mainActionBtn" class="btn-game touch-none flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-sky-300/30">
             <i id="mainBtnIcon" class="fa-solid fa-water"></i>
             <span id="mainBtnText">LEMPAR KAIL</span>
           </button>
 
-          <button onclick="sellAllFish()" id="sellAllBtn" class="btn-game bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2 text-xs sm:text-sm">
-            <i class="fa-solid fa-sack-dollar"></i>
-            <span>Jual Semua (<span id="bucketCount">0</span>)</span>
+          <button onclick="openModal('shopModal')" class="btn-game bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold py-3 px-4 rounded-2xl text-xs sm:text-sm flex items-center gap-2">
+            <i class="fa-solid fa-worm"></i>
+            <span>Ganti Umpan</span>
           </button>
-        </div>
+        </section>
       </div>
 
-      <!-- RIGHT COLUMN: EMBER TANGKAPAN TERBARU -->
-      <aside class="lg:col-span-4 bg-slate-900/95 border border-slate-800 rounded-2xl p-3 flex flex-col max-h-[260px] lg:max-h-[454px] shadow-xl">
-        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800 shrink-0">
-          <h2 class="text-xs sm:text-sm font-extrabold text-slate-200 flex items-center gap-2">
-            <i class="fa-solid fa-bucket text-sky-400"></i> Ember Tangkapan
-          </h2>
-          <span id="bucketValueTotal" class="text-[11px] font-extrabold text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg">Rp 0</span>
+      <!-- RIGHT COLUMN: BUCKET / RECENT CATCHES PANEL -->
+      <aside class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-lg flex flex-col justify-between h-full">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                <i class="fa-solid fa-bucket text-sm"></i>
+              </div>
+              <div>
+                <h2 class="font-bold text-sm text-white leading-tight">Ember Tangkapan (<span id="bucketCount">0</span>)</h2>
+                <div class="text-[11px] text-slate-400">Estimasi: <span id="bucketValueTotal" class="font-extrabold text-amber-300">Rp 0</span></div>
+              </div>
+            </div>
+            <button onclick="sellAllFish()" class="btn-game bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-2 px-3 rounded-xl text-xs flex items-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-sack-dollar"></i>
+              <span>Jual Semua</span>
+            </button>
+          </div>
+
+          <div id="recentCatchList" class="space-y-2 max-h-[290px] lg:max-h-[345px] overflow-y-auto pr-1">
+            <div class="text-xs text-slate-500 italic text-center py-8">Belum ada ikan di ember. Ayo lempar kailmu!</div>
+          </div>
         </div>
 
-        <div id="recentCatchList" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-1">
-          <div class="text-xs text-slate-500 italic text-center py-8">Belum ada ikan di ember. Ayo lempar kailmu!</div>
+        <div class="mt-3 pt-2 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between">
+          <span><i class="fa-solid fa-keyboard text-sky-400 mr-1"></i> Pintasan: <strong class="text-slate-200">Spasi</strong></span>
+          <span>Jual ikan untuk beli alat!</span>
         </div>
       </aside>
-
     </div>
-
   </main>
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- 1. TOKO PERLENGKAPAN MODAL -->
+  <!-- 1. SHOP MODAL (TOKO PERLENGKAPAN) -->
   <div id="shopModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
-      <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-4xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-            <i class="fa-solid fa-store text-lg"></i>
-          </div>
+          <i class="fa-solid fa-store text-amber-400 text-xl"></i>
           <div>
-            <h3 class="font-game text-lg text-white leading-tight">Toko Pancing Nusantara</h3>
-            <p class="text-xs text-slate-400">Upgrade joran, benang, kail, dan beli umpan jitu!</p>
+            <h3 class="font-game text-lg text-white leading-tight">Toko Perlengkapan & Karakter Nusantara</h3>
+            <p class="text-xs text-slate-400">Upgrade joran, umpan, senar, kail, dan pemancing untuk menaklukkan ikan raksasa</p>
           </div>
         </div>
-        <div class="flex items-center gap-2.5">
-          <button onclick="openModal('topupModal')" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-1">
-            <i class="fa-solid fa-circle-plus"></i>
-            <span class="hidden sm:inline">Top Up</span>
+        <div class="flex items-center gap-2">
+          <button onclick="openModal('topupModal')" class="bg-slate-950 hover:bg-slate-900 border border-amber-500/40 px-3 py-1 rounded-xl text-right transition">
+            <div class="text-[10px] text-slate-400 leading-none">Saldo Rupiah <span class="text-emerald-400 font-bold">+TopUp</span></div>
+            <div id="shopStatMoney" class="text-xs sm:text-sm font-extrabold text-amber-300">Rp 50.000</div>
           </button>
-          <div class="bg-slate-950/90 border border-amber-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2">
-            <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
-            <div>
-              <div class="text-[10px] text-slate-400 leading-none">Saldo Akun</div>
-              <div id="shopStatMoney" class="text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">Rp 50.000</div>
-            </div>
-          </div>
           <button onclick="closeModal('shopModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
 
-      <!-- Shop Category Tabs -->
-      <div class="grid grid-cols-5 gap-1 p-2 bg-slate-950/60 border-b border-slate-800">
-        <button onclick="switchShopTab('rods')" id="tab-rods" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">
-          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Joran
-        </button>
-        <button onclick="switchShopTab('baits')" id="tab-baits" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          <i class="fa-solid fa-worm mr-1"></i>Umpan
-        </button>
-        <button onclick="switchShopTab('lines')" id="tab-lines" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          <i class="fa-solid fa-bezier-curve mr-1"></i>Benang
-        </button>
-        <button onclick="switchShopTab('hooks')" id="tab-hooks" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          <i class="fa-solid fa-anchor mr-1"></i>Kail
-        </button>
-        <button onclick="switchShopTab('anglers')" id="tab-anglers" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          <i class="fa-solid fa-user-astronaut mr-1"></i>Pemancing
-        </button>
+      <!-- Shop Tabs -->
+      <div class="grid grid-cols-5 gap-1.5 p-2.5 bg-slate-950/60 border-b border-slate-800">
+        <button onclick="switchShopTab('rods')" id="tab-rods" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">Joran</button>
+        <button onclick="switchShopTab('baits')" id="tab-baits" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Umpan</button>
+        <button onclick="switchShopTab('lines')" id="tab-lines" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Benang</button>
+        <button onclick="switchShopTab('hooks')" id="tab-hooks" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Mata Kail</button>
+        <button onclick="switchShopTab('anglers')" id="tab-anglers" class="shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Karakter</button>
       </div>
 
-      <!-- Shop Items Container -->
-      <div id="shopItemsContainer" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="shopItemsContainer" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
   </div>
 
-  <!-- 2. LOKASI MEMANCING (PETA INDONESIA) MODAL -->
+  <!-- 2. MAP / LOCATIONS MODAL (PETA SPOT NUSANTARA) -->
   <div id="mapModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-4xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-            <i class="fa-solid fa-map-location-dot text-lg"></i>
-          </div>
+          <i class="fa-solid fa-map-location-dot text-emerald-400 text-xl"></i>
           <div>
-            <h3 class="font-game text-lg text-white leading-tight">Pilih Spot Pemancingan Indonesia</h3>
-            <p class="text-xs text-slate-400">Setiap perairan memiliki habitat ikan langka yang berbeda</p>
+            <h3 class="font-game text-lg text-white leading-tight">Peta Spot Memancing Nusantara</h3>
+            <p class="text-xs text-slate-400">Jelajahi 12 perairan ikonik Indonesia dengan spesies ikan unik</p>
           </div>
         </div>
         <button onclick="closeModal('mapModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-
       <div id="locationsContainer" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
   </div>
 
   <!-- 3. PRESTASI HARIAN, MINGGUAN & BULANAN MODAL -->
   <div id="questModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
-            <i class="fa-solid fa-trophy text-lg"></i>
-          </div>
+          <i class="fa-solid fa-trophy text-amber-400 text-xl"></i>
           <div>
             <h3 class="font-game text-lg text-white leading-tight">Prestasi Harian, Mingguan & Bulanan</h3>
-            <p class="text-xs text-slate-400">Selesaikan misi untuk mendapatkan hadiah koin & tiket!</p>
+            <p class="text-xs text-slate-400">Selesaikan target untuk meraih hadiah koin & tiket Pass VIP gratis!</p>
           </div>
         </div>
         <button onclick="closeModal('questModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
@@ -407,87 +398,83 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 p-2.5 bg-slate-950/60 border-b border-slate-800 shrink-0">
-        <button onclick="switchQuestTab('daily')" id="qtab-daily" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950">
-          <i class="fa-solid fa-sun mr-1"></i>Harian
-        </button>
-        <button onclick="switchQuestTab('weekly')" id="qtab-weekly" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          <i class="fa-solid fa-calendar-week mr-1"></i>Mingguan
-        </button>
-        <button onclick="switchQuestTab('monthly')" id="qtab-monthly" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          <i class="fa-solid fa-calendar-days mr-1"></i>Bulanan
-        </button>
+      <div class="grid grid-cols-3 gap-2 p-2.5 bg-slate-950/60 border-b border-slate-800">
+        <button onclick="switchQuestTab('daily')" id="qtab-daily" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-500 text-slate-950">Harian</button>
+        <button onclick="switchQuestTab('weekly')" id="qtab-weekly" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Mingguan</button>
+        <button onclick="switchQuestTab('monthly')" id="qtab-monthly" class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Bulanan</button>
       </div>
 
-      <div id="questsContainer" class="p-4 overflow-y-auto space-y-3"></div>
+      <div id="questsContainer" class="p-4 overflow-y-auto space-y-2.5"></div>
     </div>
   </div>
 
-  <!-- 4. PASS VIP (70% LUCKY TICKET) MODAL -->
+  <!-- 4. PASS VIP MODAL (+70% LUCKY) -->
   <div id="vipModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-slate-900 border-2 border-amber-400 w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl">
-      <div class="p-5 vip-glow text-slate-950 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <i class="fa-solid fa-crown text-3xl"></i>
+    <div class="bg-slate-900 border-2 border-amber-400/70 w-full max-w-2xl max-h-[90vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 bg-gradient-to-r from-amber-600/40 via-slate-800 to-amber-600/40 border-b border-amber-500/40 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl vip-glow flex items-center justify-center text-slate-950">
+            <i class="fa-solid fa-crown text-lg"></i>
+          </div>
           <div>
-            <h3 class="font-game text-xl leading-none">PASS VIP NUSANTARA</h3>
-            <p class="text-xs font-bold opacity-85 mt-1">Tiket Pemancing Sultan +70% Lucky!</p>
+            <h3 class="font-game text-lg text-amber-300 leading-tight">Pass VIP Nusantara (+70% Lucky)</h3>
+            <p class="text-xs text-amber-100/80">Tingkatkan peluang drastis menangkap ikan Epik, Legendaris & Mitos!</p>
           </div>
         </div>
-        <button onclick="closeModal('vipModal')" class="w-8 h-8 rounded-lg bg-slate-950/20 hover:bg-slate-950/30 text-slate-950 flex items-center justify-center">
+        <button onclick="closeModal('vipModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="p-5 space-y-4">
-        <div class="bg-slate-800/80 border border-amber-500/30 rounded-xl p-4 space-y-2.5">
-          <div class="text-sm font-bold text-amber-300">Keuntungan Tiket Memancing VIP:</div>
-          <ul class="text-xs sm:text-sm text-slate-200 space-y-2">
-            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span><b>+70% LUCKY BOOST</b> peluang ikan Langka, Epik, Legendaris & Mitos!</span></li>
-            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span><b>+35% Harga Jual Ikan</b> otomatis saat menjual tangkapan.</span></li>
-            <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-400"></i> <span><b>Tarikan Ikan Lebih Stabil</b> di zona hijau senar.</span></li>
-          </ul>
-        </div>
-
-        <div id="vipStatusBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-center">
-          <div class="text-xs text-slate-400">Status Tiket VIP Saat Ini</div>
-          <div id="modalVipCount" class="text-lg font-extrabold text-amber-400 mt-0.5">Tidak Aktif (0 Lemparan)</div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div class="bg-slate-950/80 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">Status Tiket VIP Kamu</div>
+            <div id="modalVipCount" class="text-base font-extrabold text-amber-300">Tidak Aktif (0 Lemparan)</div>
+          </div>
+          <div class="text-right text-xs text-emerald-300 font-semibold">
+            <div><i class="fa-solid fa-check mr-1"></i>+70% Hoki Ikan Langka</div>
+            <div><i class="fa-solid fa-check mr-1"></i>+35% Harga Jual Ikan</div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button onclick="buyVipTicket(15, 75000)" class="btn-game bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 p-3.5 rounded-xl text-left flex flex-col justify-between">
-            <div class="flex justify-between items-center w-full">
-              <span class="font-extrabold text-sm">Tiket VIP Harian</span>
-              <span class="bg-slate-950 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full">+70% LUCK</span>
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-full">PAKET HEMAT</span>
+              <h4 class="font-game text-lg text-white mt-2">Tiket Pass VIP Harian</h4>
+              <p class="text-xs text-slate-300 mt-1">Berlaku untuk <strong>15 kali lemparan</strong> dengan bonus +70% Lucky & +35% harga jual ikan.</p>
             </div>
-            <div class="text-xs opacity-85 my-1">Berlaku untuk 15x Lemparan</div>
-            <div class="font-game text-base mt-1">Rp 75.000</div>
-          </button>
+            <button onclick="buyVipTicket(15, 75000)" class="btn-game mt-4 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm">
+              Beli (Rp 75.000)
+            </button>
+          </div>
 
-          <button onclick="buyVipTicket(50, 200000)" class="btn-game bg-gradient-to-b from-orange-400 to-rose-500 text-white p-3.5 rounded-xl text-left flex flex-col justify-between border border-amber-300">
-            <div class="flex justify-between items-center w-full">
-              <span class="font-extrabold text-sm">Pass VIP Sultan</span>
-              <span class="bg-amber-300 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">HEMAT</span>
+          <div class="bg-gradient-to-b from-amber-950/60 to-slate-800 border-2 border-amber-400 rounded-2xl p-4 flex flex-col justify-between relative">
+            <span class="absolute -top-2.5 right-3 vip-glow text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">TERLARIS</span>
+            <div>
+              <span class="text-[10px] font-extrabold bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full">PAKET SULTAN</span>
+              <h4 class="font-game text-lg text-amber-300 mt-2">Pass VIP Sultan Nusantara</h4>
+              <p class="text-xs text-slate-200 mt-1">Berlaku untuk <strong>50 kali lemparan</strong> dengan bonus +70% Lucky, zona hijau lebih lebar & +35% harga jual.</p>
             </div>
-            <div class="text-xs opacity-90 my-1">Berlaku untuk 50x Lemparan</div>
-            <div class="font-game text-base mt-1">Rp 200.000</div>
-          </button>
+            <button onclick="buyVipTicket(50, 200000)" class="btn-game mt-4 w-full py-2.5 rounded-xl vip-glow text-slate-950 font-extrabold text-sm">
+              Beli (Rp 200.000)
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 5. ENSIKLOPEDIA IKAN INDONESIA MODAL -->
+  <!-- 5. ENSIKLOPEDIA / BUKU IKAN NUSANTARA -->
   <div id="dexModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-4xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
-            <i class="fa-solid fa-book-open text-lg"></i>
-          </div>
+          <i class="fa-solid fa-book-open text-indigo-400 text-xl"></i>
           <div>
-            <h3 class="font-game text-lg text-white leading-tight">Ensiklopedia Ikan Nusantara</h3>
-            <p class="text-xs text-slate-400">Koleksi ikan asli Indonesia dari Biasa hingga Sangat Langka (<span id="dexProgress">0/100</span>)</p>
+            <h3 class="font-game text-lg text-white leading-tight">Ensiklopedia Biota Nusantara (<span id="dexProgress">0/100</span>)</h3>
+            <p class="text-xs text-slate-400">Koleksi ikan & hewan laut asli perairan Indonesia dari Biasa hingga Sangat Langka (Mitos)</p>
           </div>
         </div>
         <button onclick="closeModal('dexModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
@@ -495,99 +482,92 @@
         </button>
       </div>
 
-      <!-- Filter Rarity -->
+      <!-- Rarity Filter -->
       <div class="flex flex-wrap items-center gap-2 p-3 bg-slate-950/60 border-b border-slate-800 shrink-0">
-        <button onclick="filterDex('ALL')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-500 text-white whitespace-nowrap">Semua</button>
-        <button onclick="filterDex('Biasa')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">Biasa</button>
-        <button onclick="filterDex('TidakUmum')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 whitespace-nowrap">Tidak Umum</button>
-        <button onclick="filterDex('Langka')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-blue-300 whitespace-nowrap">Langka</button>
-        <button onclick="filterDex('Epik')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-purple-300 whitespace-nowrap">Epik</button>
-        <button onclick="filterDex('Legendaris')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-orange-300 whitespace-nowrap">Legendaris</button>
-        <button onclick="filterDex('Mitos')" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 whitespace-nowrap">Sangat Langka (Mitos)</button>
+        <button onclick="filterDex('ALL', this)" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-500 text-white whitespace-nowrap">Semua</button>
+        <button onclick="filterDex('Biasa', this)" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 whitespace-nowrap">Biasa</button>
+        <button onclick="filterDex('TidakUmum', this)" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 whitespace-nowrap">Tidak Umum</button>
+        <button onclick="filterDex('Langka', this)" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-blue-300 whitespace-nowrap">Langka</button>
+        <button onclick="filterDex('Epik', this)" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-purple-300 whitespace-nowrap">Epik</button>
+        <button onclick="filterDex('Legendaris', this)" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-orange-300 whitespace-nowrap">Legendaris</button>
+        <button onclick="filterDex('Mitos', this)" class="dex-filter shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 whitespace-nowrap">Sangat Langka (Mitos)</button>
       </div>
 
       <div id="dexContainer" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
     </div>
   </div>
 
-  <!-- 6. CATCH RESULT POPUP MODAL -->
+  <!-- 6. CATCH RESULT MODAL -->
   <div id="catchModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-sky-400 w-full max-w-sm rounded-3xl p-5 text-center shadow-2xl transform transition-all">
-      <div id="catchRarityTag" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full border mb-3 uppercase tracking-wider">
-        LANGKA
-      </div>
-      <div id="catchFishArt" class="w-28 h-28 mx-auto my-2 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center animate-float shadow-inner"></div>
+    <div class="bg-slate-900 border-2 border-sky-400/60 w-full max-w-sm rounded-3xl p-5 text-center shadow-2xl transform transition-all">
+      <div id="catchRarityTag" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full border mb-3 uppercase tracking-wider">Langka</div>
+      <div id="catchFishArt" class="w-32 h-24 mx-auto my-2 flex items-center justify-center animate-float"></div>
       <h3 id="catchFishName" class="font-game text-2xl text-white mt-2">Arwana Super Red</h3>
-      <p id="catchFishOrigin" class="text-xs text-sky-300 font-semibold">Habitat: Sungai Kapuas & Rawa</p>
-      <p id="catchFishDesc" class="text-xs text-slate-400 mt-2 leading-relaxed">Ikan hias legendaris asli Kalimantan dengan sisik merah menyala yang sangat berharga.</p>
+      <p id="catchFishOrigin" class="text-xs text-sky-300 font-semibold mt-0.5">Asal: Sungai Kapuas</p>
+      <p id="catchFishDesc" class="text-xs text-slate-300 mt-2 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800"></p>
 
-      <div class="grid grid-cols-2 gap-2 my-4 bg-slate-950/80 p-3 rounded-xl border border-slate-800">
-        <div>
+      <div class="grid grid-cols-2 gap-2 my-4">
+        <div class="bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
           <div class="text-[10px] text-slate-400">Berat Tangkapan</div>
           <div id="catchFishWeight" class="text-sm font-extrabold text-white">4.25 kg</div>
         </div>
-        <div>
-          <div class="text-[10px] text-slate-400">Nilai Jual</div>
-          <div id="catchFishPrice" class="text-sm font-extrabold text-amber-400">Rp 85.000</div>
+        <div class="bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
+          <div class="text-[10px] text-slate-400">Estimasi Harga</div>
+          <div id="catchFishPrice" class="text-sm font-extrabold text-amber-300">Rp 350.000</div>
         </div>
       </div>
 
-      <button onclick="closeModal('catchModal')" class="btn-game w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold py-3 rounded-xl text-sm">
-        Simpan ke Ember!
+      <button onclick="closeModal('catchModal')" class="btn-game w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm">
+        Masukkan ke Ember!
       </button>
     </div>
   </div>
 
-  <!-- 7. CUSTOM VISUAL ASSETS MANAGER MODAL -->
+  <!-- 7. VISUAL ASSETS MANAGER MODAL -->
   <div id="assetModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-2xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-slate-900 border border-sky-500/40 w-full max-w-2xl max-h-[88vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
-            <i class="fa-solid fa-image text-lg"></i>
-          </div>
+          <i class="fa-solid fa-images text-sky-400 text-xl"></i>
           <div>
-            <h3 class="font-game text-lg text-white leading-tight">Manajer Aset Visual (PNG / WebP / URL)</h3>
-            <p class="text-xs text-slate-400">Masukkan path folder (mis. <code class="text-sky-300">assets/ikan/arwana.png</code>) atau URL gambar</p>
+            <h3 class="font-game text-lg text-white leading-tight">Manajer Aset Visual Eksternal</h3>
+            <p class="text-xs text-slate-400">Upload file gambar ikan, perlengkapan, atau latar spot langsung dari perangkat</p>
           </div>
         </div>
         <button onclick="closeModal('assetModal')" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-
-      <div class="p-4 overflow-y-auto space-y-4 text-xs">
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-slate-300 leading-relaxed">
-          <div class="font-bold text-sky-300 mb-1"><i class="fa-solid fa-folder-open mr-1"></i> Struktur Folder Aset yang Disarankan:</div>
-          <code class="block text-[11px] text-slate-400">
-            index.html<br/>
-            └── assets/<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;├── ikan/ (contoh: arwana.png, lele.png, coelacanth.png)<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;├── item/ (contoh: rod_garuda.png, bait_udang.png)<br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;└── scene/ (contoh: bg_empang.png, pemancing.png, dermaga.png, pelampung.png)
-          </code>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold text-slate-300 mb-1">Pilih Kategori Aset</label>
+            <label class="block font-bold text-slate-300 mb-1">Kategori Aset</label>
             <select id="assetCategorySelect" onchange="populateAssetTargetSelect()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white">
-              <option value="fish">Ikan Nusantara</option>
-              <option value="items">Item Toko (Joran/Umpan/Benang/Kail/Pemancing)</option>
-              <option value="scene">Panggung Canvas (Latar/Pemancing/Dermaga)</option>
+              <option value="fish">Ikan Nusantara (100 Spesies)</option>
+              <option value="items">Item Toko (Joran, Umpan, Benang, Kail, Karakter)</option>
+              <option value="scene">Panggung Canvas (Latar Spot, Dermaga, Pemancing, Pelampung)</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-300 mb-1">Pilih Objek Target</label>
+            <label class="block font-bold text-slate-300 mb-1">Pilih Target Aset</label>
             <select id="assetTargetSelect" onchange="loadSelectedAssetInput()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Upload File Gambar dari Perangkat (PNG / WebP / JPG / SVG)</label>
+          <div class="flex flex-wrap items-center gap-2 bg-slate-800/80 border border-dashed border-sky-500/50 rounded-xl p-2.5">
+            <input id="assetFileInput" type="file" accept="image/*" onchange="handleAssetFileUpload(event)" class="text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-sky-500 file:text-slate-950 hover:file:bg-sky-400 cursor-pointer flex-1 min-w-[200px]" />
+            <div id="assetPreviewBox" class="w-14 h-12 rounded-lg bg-slate-950 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+              <span class="text-[10px] text-slate-500">Preview</span>
+            </div>
           </div>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-300 mb-1">Path Lokal atau URL Gambar (Kosongkan untuk pakai visual 2.5D bawaan)</label>
+          <label class="block font-bold text-slate-300 mb-1">Atau Masukkan Path Lokal / URL Gambar (Kosongkan untuk pakai visual 2.5D bawaan)</label>
           <div class="flex gap-2">
-            <input id="assetUrlInput" type="text" placeholder="Contoh: assets/ikan/arwana.png atau https://..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500" />
-            <button onclick="saveSingleAsset()" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl">Pasang</button>
+            <input id="assetUrlInput" type="text" oninput="updateAssetPreview(this.value)" placeholder="Contoh: assets/ikan/arwana.png atau https://..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white placeholder-slate-500" />
+            <button onclick="saveSingleAsset()" class="btn-game bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 py-2 rounded-xl">Simpan</button>
             <button onclick="clearSingleAsset()" class="btn-game bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-3 py-2 rounded-xl">Reset</button>
           </div>
         </div>
@@ -1147,6 +1127,11 @@
       },
       claimedQuests: {},
       redeemedVouchers: {},
+      resetTracker: {
+        dayKey: '',
+        weekKey: '',
+        monthKey: ''
+      },
       soundEnabled: true
     };
 
@@ -1188,16 +1173,13 @@
         btn.classList.remove('hidden');
       } else {
         btn.classList.add('hidden');
-        const assetModal = document.getElementById('assetModal');
-        if (assetModal && !assetModal.classList.contains('hidden')) {
-          closeModal('assetModal');
-        }
+        closeModal('assetModal');
       }
     }
 
     function openAssetManagerSecure() {
       if (!isPortalAdmin()) {
-        showToast('Akses terkunci! Hanya Admin dari Portal GameZone ID yang dapat membuka pengaturan aset gambar.', 'error');
+        showToast('Akses terkunci! Fitur Manajer Aset hanya dapat dibuka oleh Admin Portal.', 'error');
         return;
       }
       openModal('assetModal');
@@ -1331,25 +1313,94 @@
       }
     });
 
+    function getPeriodKeys() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+
+      const tempDate = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const dayNum = tempDate.getUTCDay() || 7;
+      tempDate.setUTCDate(tempDate.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tempDate.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tempDate - yearStart) / 86400000) + 1) / 7);
+
+      return {
+        dayKey: `${y}-${m}-${d}`,
+        weekKey: `${tempDate.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`,
+        monthKey: `${y}-${m}`
+      };
+    }
+
+    function applyPeriodicResets(loadedState) {
+      const keys = getPeriodKeys();
+      const tracker = loadedState.resetTracker || { dayKey: '', weekKey: '', monthKey: '' };
+      let changed = false;
+
+      if (tracker.dayKey !== keys.dayKey) {
+        loadedState.stats.dailyCaught = 0;
+        loadedState.stats.dailyUncommonPlus = 0;
+        loadedState.stats.dailyRarePlus = 0;
+        loadedState.stats.dailyWeight = 0;
+        loadedState.stats.dailyEarned = 0;
+        QUEST_TEMPLATES.daily.forEach(q => delete loadedState.claimedQuests[q.id]);
+        tracker.dayKey = keys.dayKey;
+        changed = true;
+      }
+
+      if (tracker.weekKey !== keys.weekKey) {
+        loadedState.stats.weeklyCaught = 0;
+        loadedState.stats.weeklyRarePlus = 0;
+        loadedState.stats.weeklyEpicPlus = 0;
+        loadedState.stats.weeklyWeight = 0;
+        loadedState.stats.weeklyEarned = 0;
+        QUEST_TEMPLATES.weekly.forEach(q => delete loadedState.claimedQuests[q.id]);
+        tracker.weekKey = keys.weekKey;
+        changed = true;
+      }
+
+      if (tracker.monthKey !== keys.monthKey) {
+        loadedState.stats.monthlyCaught = 0;
+        loadedState.stats.monthlyEpicPlus = 0;
+        loadedState.stats.monthlyLegendPlus = 0;
+        loadedState.stats.monthlyMythic = 0;
+        loadedState.stats.monthlyWeight = 0;
+        loadedState.stats.monthlyEarned = 0;
+        QUEST_TEMPLATES.monthly.forEach(q => delete loadedState.claimedQuests[q.id]);
+        tracker.monthKey = keys.monthKey;
+        changed = true;
+      }
+
+      loadedState.resetTracker = tracker;
+      if (changed) {
+        try {
+          localStorage.setItem('mancing_nusantara_v1', JSON.stringify(loadedState));
+        } catch (e) {}
+      }
+      return loadedState;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem('mancing_nusantara_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
-          return {
+          const merged = {
             ...DEFAULT_STATE,
             ...parsed,
             stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) },
             baitInventory: { ...DEFAULT_STATE.baitInventory, ...(parsed.baitInventory || {}) },
             ownedAnglers: parsed.ownedAnglers || ['angler_ujang'],
             equippedAngler: parsed.equippedAngler || 'angler_ujang',
-            redeemedVouchers: parsed.redeemedVouchers || {}
+            redeemedVouchers: parsed.redeemedVouchers || {},
+            resetTracker: { ...DEFAULT_STATE.resetTracker, ...(parsed.resetTracker || {}) }
           };
+          return applyPeriodicResets(merged);
         }
       } catch (e) {
         console.warn('Gagal memuat simpanan:', e);
       }
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return applyPeriodicResets(JSON.parse(JSON.stringify(DEFAULT_STATE)));
     }
 
     function saveState() {
@@ -1369,7 +1420,9 @@
         return;
       }
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      if (!url.startsWith('data:')) {
+        img.crossOrigin = 'anonymous';
+      }
       img.onload = () => {
         LOADED_IMAGES[`${category}:${id}`] = img;
       };
@@ -1395,7 +1448,9 @@
     function saveCustomAssetsToStorage() {
       try {
         localStorage.setItem('mancing_nusantara_assets_v1', JSON.stringify(ASSET_CONFIG));
-      } catch (e) {}
+      } catch (e) {
+        showToast('Penyimpanan penuh! Coba gunakan gambar berukuran lebih kecil.', 'error');
+      }
     }
 
     function populateAssetTargetSelect() {
@@ -1455,13 +1510,79 @@
       renderActiveAssetsList();
     }
 
+    function updateAssetPreview(src) {
+      const box = document.getElementById('assetPreviewBox');
+      if (!box) return;
+      if (!src) {
+        box.innerHTML = `<span class="text-[10px] text-slate-500">Preview</span>`;
+        return;
+      }
+      box.innerHTML = `<img src="${src}" alt="Preview" class="w-full h-full object-contain" onerror="this.parentElement.innerHTML='<span class=\\'text-[9px] text-rose-400\\'>Error</span>'" />`;
+    }
+
     function loadSelectedAssetInput() {
       const cat = document.getElementById('assetCategorySelect').value;
       const target = document.getElementById('assetTargetSelect').value;
-      document.getElementById('assetUrlInput').value = (ASSET_CONFIG[cat] && ASSET_CONFIG[cat][target]) || '';
+      const val = (ASSET_CONFIG[cat] && ASSET_CONFIG[cat][target]) || '';
+      document.getElementById('assetUrlInput').value = val;
+      const fileInput = document.getElementById('assetFileInput');
+      if (fileInput) fileInput.value = '';
+      updateAssetPreview(val);
+    }
+
+    function handleAssetFileUpload(event) {
+      if (!isPortalAdmin()) {
+        showToast('Akses ditolak! Hanya Admin Portal yang dapat mengunggah aset.', 'error');
+        return;
+      }
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const rawDataUrl = e.target.result;
+        const cat = document.getElementById('assetCategorySelect').value;
+        const maxDim = cat === 'scene' ? 960 : 320;
+
+        const img = new Image();
+        img.onload = function () {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = w;
+          offCanvas.height = h;
+          const offCtx = offCanvas.getContext('2d');
+          offCtx.drawImage(img, 0, 0, w, h);
+
+          const optimizedUrl = offCanvas.toDataURL('image/webp', 0.88);
+          document.getElementById('assetUrlInput').value = optimizedUrl;
+          updateAssetPreview(optimizedUrl);
+          saveSingleAsset();
+        };
+        img.onerror = function () {
+          document.getElementById('assetUrlInput').value = rawDataUrl;
+          updateAssetPreview(rawDataUrl);
+          saveSingleAsset();
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
     }
 
     function saveSingleAsset() {
+      if (!isPortalAdmin()) {
+        showToast('Akses ditolak! Hanya Admin Portal yang dapat menyimpan aset.', 'error');
+        return;
+      }
       const cat = document.getElementById('assetCategorySelect').value;
       const target = document.getElementById('assetTargetSelect').value;
       const url = document.getElementById('assetUrlInput').value.trim();
@@ -1470,11 +1591,36 @@
       saveCustomAssetsToStorage();
       renderActiveAssetsList();
       updateHUD();
-      showToast(url ? `Aset "${target}" dipasang!` : `Aset "${target}" dikembalikan ke bawaan.`, 'success');
+      if (!document.getElementById('shopModal').classList.contains('hidden')) renderShop();
+      if (!document.getElementById('dexModal').classList.contains('hidden')) renderDex();
+      showToast(url ? `Aset "${target}" berhasil dipasang!` : `Aset "${target}" dikembalikan ke bawaan.`, 'success');
+    }
+
+    function removeAssetEntry(cat, target) {
+      if (!isPortalAdmin()) {
+        showToast('Akses ditolak! Hanya Admin Portal yang dapat menghapus aset.', 'error');
+        return;
+      }
+      if (ASSET_CONFIG[cat]) {
+        ASSET_CONFIG[cat][target] = '';
+      }
+      preloadCustomAsset(cat, target, '');
+      saveCustomAssetsToStorage();
+      loadSelectedAssetInput();
+      renderActiveAssetsList();
+      updateHUD();
+      showToast(`Aset "${target}" dihapus.`, 'info');
     }
 
     function clearSingleAsset() {
+      if (!isPortalAdmin()) {
+        showToast('Akses ditolak! Hanya Admin Portal yang dapat mereset aset.', 'error');
+        return;
+      }
       document.getElementById('assetUrlInput').value = '';
+      const fileInput = document.getElementById('assetFileInput');
+      if (fileInput) fileInput.value = '';
+      updateAssetPreview('');
       saveSingleAsset();
     }
 
@@ -1494,11 +1640,20 @@
       }
 
       box.innerHTML = `<div class="font-bold text-slate-300 mb-1">Aset Eksternal Aktif (${entries.length}):</div>` +
-        entries.map(e => `
-          <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 px-2.5 py-1.5 rounded-lg">
-            <span class="truncate text-sky-300 font-semibold">[${e.cat}] ${e.k}: <span class="text-slate-400 font-normal">${e.v}</span></span>
-          </div>
-        `).join('');
+        entries.map(e => {
+          const displaySrc = e.v.startsWith('data:') ? 'Gambar Upload Lokal (WebP/PNG)' : e.v;
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 px-2.5 py-1.5 rounded-lg">
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="${e.v}" alt="${e.k}" class="w-7 h-7 rounded bg-slate-900 object-contain shrink-0" />
+                <span class="truncate text-sky-300 font-semibold">[${e.cat}] ${e.k}: <span class="text-slate-400 font-normal">${displaySrc}</span></span>
+              </div>
+              <button onclick="removeAssetEntry('${e.cat}', '${e.k}')" class="text-rose-400 hover:text-rose-300 font-bold px-2 py-0.5 rounded bg-rose-950/50 shrink-0" title="Hapus aset">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
     }
 
     // ==================== WEB AUDIO SOUND EFFECTS ====================
@@ -2077,34 +2232,51 @@
       const icon = document.getElementById('mainBtnIcon');
       const text = document.getElementById('mainBtnText');
       const banner = document.getElementById('canvasStatusBanner');
+      if (!btn || !icon || !text || !banner) return;
 
       if (fishingState === 'IDLE') {
-        btn.className = 'btn-game flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-sky-300/30';
+        btn.className = 'btn-game touch-none flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-sky-300/30';
         icon.className = 'fa-solid fa-water';
         text.textContent = 'LEMPAR KAIL';
         banner.textContent = 'Tekan "Lempar Kail" (atau Spasi) untuk memancing!';
       } else if (fishingState === 'WAITING') {
-        btn.className = 'btn-game flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 text-amber-300 font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-slate-600';
+        btn.className = 'btn-game touch-none flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 text-amber-300 font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-slate-600';
         icon.className = 'fa-solid fa-hourglass-half animate-spin';
         text.textContent = 'MENUNGGU SAMBARAN...';
         banner.textContent = 'Pelampung di air... Tunggu ikan menyambar umpanmu!';
       } else if (fishingState === 'BITING') {
-        btn.className = 'btn-game flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border-2 border-yellow-200 animate-pulse';
+        btn.className = 'btn-game touch-none flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border-2 border-yellow-200 animate-pulse';
         icon.className = 'fa-solid fa-hand-fist';
         text.textContent = 'TAHAN UNTUK TARIK!';
         banner.textContent = 'Tahan tombol tarik agar jarum tetap berada di Zona Hijau!';
       }
     }
 
-    function handleMainButtonClick() {
-      if (fishingState === 'IDLE') {
-        castLine();
-      } else if (fishingState === 'WAITING') {
-        clearTimeout(biteTimer);
-        fishingState = 'IDLE';
-        updateMainButton();
-        showToast('Kail ditarik kembali.', 'info');
-      }
+    function setupMainActionButton() {
+      const btn = document.getElementById('mainActionBtn');
+      if (!btn) return;
+
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (fishingState === 'IDLE') {
+          castLine();
+        } else if (fishingState === 'WAITING') {
+          clearTimeout(biteTimer);
+          fishingState = 'IDLE';
+          updateMainButton();
+          showToast('Kail ditarik kembali.', 'info');
+        } else if (fishingState === 'BITING') {
+          isHoldingReel = true;
+        }
+      });
+
+      const releaseHold = () => {
+        isHoldingReel = false;
+      };
+
+      btn.addEventListener('pointerup', releaseHold);
+      btn.addEventListener('pointerleave', releaseHold);
+      btn.addEventListener('pointercancel', releaseHold);
     }
 
     function castLine() {
@@ -2122,15 +2294,12 @@
         }
       }
 
-      if (state.vipCastsLeft > 0) {
-        state.vipCastsLeft--;
-      }
-
       fishingState = 'WAITING';
       bobberPos = { x: 0.52 + Math.random() * 0.26, y: 0.55 + Math.random() * 0.16, vy: 0 };
       playSplashSound();
       addSplash(bobberPos.x, bobberPos.y, 16);
       addRipple(bobberPos.x, bobberPos.y, 48);
+      saveState();
       updateHUD();
       updateMainButton();
 
@@ -2201,22 +2370,13 @@
       updateMainButton();
     }
 
-    function startReeling(e) {
-      if (e && e.cancelable) e.preventDefault();
-      if (fishingState === 'BITING') {
-        isHoldingReel = true;
-      }
-    }
-
-    function stopReeling(e) {
-      if (e && e.cancelable) e.preventDefault();
-      isHoldingReel = false;
-    }
-
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' && !e.repeat) {
         const anyModalOpen = ['shopModal', 'mapModal', 'questModal', 'vipModal', 'dexModal', 'catchModal', 'assetModal', 'topupModal']
-          .some(id => !document.getElementById(id).classList.contains('hidden'));
+          .some(id => {
+            const el = document.getElementById(id);
+            return el && !el.classList.contains('hidden');
+          });
         if (anyModalOpen) return;
         e.preventDefault();
         if (fishingState === 'IDLE') castLine();
@@ -2290,9 +2450,17 @@
       document.getElementById('reelMinigameUI').classList.add('hidden');
       isHoldingReel = false;
       fishingState = 'IDLE';
+
+      const hadVipCast = state.vipCastsLeft > 0;
+      if (hadVipCast) {
+        state.vipCastsLeft = Math.max(0, state.vipCastsLeft - 1);
+      }
+
       updateMainButton();
 
       if (!success) {
+        saveState();
+        updateHUD();
         playTone(150, 'sawtooth', 0.25, 0.14);
         showToast(failReason, 'error');
         currentHookedFish = null;
@@ -2303,7 +2471,7 @@
       currentHookedFish = null;
       const weight = +(fish.minW + Math.random() * (fish.maxW - fish.minW)).toFixed(2);
       const weightMult = 0.85 + (weight / Math.max(0.5, fish.maxW)) * 0.55;
-      const vipMult = state.vipCastsLeft > 0 ? 1.35 : 1.0;
+      const vipMult = hadVipCast ? 1.35 : 1.0;
       const sellPrice = Math.round(fish.basePrice * weightMult * vipMult);
 
       const catchRecord = {
@@ -2443,43 +2611,47 @@
       const modalVipCount = document.getElementById('modalVipCount');
 
       if (state.vipCastsLeft > 0) {
-        vipHeader.classList.remove('hidden');
-        canvasVip.classList.remove('hidden');
-        document.getElementById('vipTimerText').textContent = `Sisa: ${state.vipCastsLeft} Lemparan`;
-        modalVipCount.textContent = `AKTIF (${state.vipCastsLeft} Lemparan Tersisa)`;
+        if (vipHeader) vipHeader.classList.remove('hidden');
+        if (canvasVip) canvasVip.classList.remove('hidden');
+        const vipTimerTextEl = document.getElementById('vipTimerText');
+        if (vipTimerTextEl) vipTimerTextEl.textContent = `Sisa: ${state.vipCastsLeft} Lemparan`;
+        if (modalVipCount) modalVipCount.textContent = `AKTIF (${state.vipCastsLeft} Lemparan Tersisa)`;
       } else {
-        vipHeader.classList.add('hidden');
-        canvasVip.classList.add('hidden');
-        modalVipCount.textContent = 'Tidak Aktif (0 Lemparan)';
+        if (vipHeader) vipHeader.classList.add('hidden');
+        if (canvasVip) canvasVip.classList.add('hidden');
+        if (modalVipCount) modalVipCount.textContent = 'Tidak Aktif (0 Lemparan)';
       }
 
-      // Bucket Summary & List
       const totalBucketVal = state.bucket.reduce((s, f) => s + f.price, 0);
-      document.getElementById('bucketCount').textContent = state.bucket.length;
-      document.getElementById('bucketValueTotal').textContent = formatRupiah(totalBucketVal);
+      const bucketCountEl = document.getElementById('bucketCount');
+      const bucketValEl = document.getElementById('bucketValueTotal');
+      if (bucketCountEl) bucketCountEl.textContent = state.bucket.length;
+      if (bucketValEl) bucketValEl.textContent = formatRupiah(totalBucketVal);
 
       const recentList = document.getElementById('recentCatchList');
-      if (state.bucket.length === 0) {
-        recentList.innerHTML = `<div class="text-xs text-slate-500 italic text-center py-8">Belum ada ikan di ember. Ayo lempar kailmu!</div>`;
-      } else {
-        recentList.innerHTML = state.bucket.map(item => {
-          const fishMeta = FISH_DB.find(f => f.id === item.fishId) || { color: '#38bdf8', accent: '#bae6fd', id: 'f' };
-          return `
-            <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <div class="w-9 h-7 flex items-center justify-center shrink-0">${createFishSVG(fishMeta, 34)}</div>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate">${item.name}</div>
-                  <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.2 rounded border rarity-${item.rarity} text-[9px] font-bold">${item.rarity}</span>
-                    <span>${item.weight} kg</span>
+      if (recentList) {
+        if (state.bucket.length === 0) {
+          recentList.innerHTML = `<div class="text-xs text-slate-500 italic text-center py-8">Belum ada ikan di ember. Ayo lempar kailmu!</div>`;
+        } else {
+          recentList.innerHTML = state.bucket.map(item => {
+            const fishMeta = FISH_DB.find(f => f.id === item.fishId) || { color: '#38bdf8', accent: '#bae6fd', id: 'f' };
+            return `
+              <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-9 h-7 flex items-center justify-center shrink-0">${createFishSVG(fishMeta, 34)}</div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate">${item.name}</div>
+                    <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.2 rounded border rarity-${item.rarity} text-[9px] font-bold">${item.rarity}</span>
+                      <span>${item.weight} kg</span>
+                    </div>
                   </div>
                 </div>
+                <div class="text-xs font-extrabold text-amber-300 shrink-0">${formatRupiah(item.price)}</div>
               </div>
-              <div class="text-xs font-extrabold text-amber-300 shrink-0">${formatRupiah(item.price)}</div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
 
       updateQuestNotificationBadge();
@@ -2487,10 +2659,19 @@
 
     function openModal(id) {
       if (id === 'assetModal' && !isPortalAdmin()) {
-        showToast('Akses terkunci! Hanya Admin dari Portal GameZone ID yang dapat mengatur aset gambar.', 'error');
+        showToast('Akses terkunci! Fitur Manajer Aset hanya dapat dibuka oleh Admin Portal.', 'error');
         return;
       }
-      document.getElementById(id).classList.remove('hidden');
+      if (id === 'topupModal' && portalContext.isEmbedded) {
+        showToast('Kamu bermain lewat Portal GameZone ID. Silakan lakukan Top Up melalui Dompet Utama Portal!', 'info');
+        try {
+          window.parent.postMessage({ type: 'GZ_OPEN_TOPUP' }, '*');
+        } catch (e) {}
+        return;
+      }
+      const modalEl = document.getElementById(id);
+      if (!modalEl) return;
+      modalEl.classList.remove('hidden');
       if (id === 'shopModal') {
         const shopMoneyEl = document.getElementById('shopStatMoney');
         if (shopMoneyEl) shopMoneyEl.textContent = formatRupiah(state.money);
@@ -2505,7 +2686,8 @@
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const modalEl = document.getElementById(id);
+      if (modalEl) modalEl.classList.add('hidden');
     }
 
     // ==================== SHOP LOGIC ====================
@@ -2514,12 +2696,16 @@
       document.querySelectorAll('.shop-tab').forEach(btn => {
         btn.className = 'shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
       });
-      document.getElementById(`tab-${tab}`).className = 'shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950';
+      const activeTab = document.getElementById(`tab-${tab}`);
+      if (activeTab) {
+        activeTab.className = 'shop-tab py-2 px-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950';
+      }
       renderShop();
     }
 
     function renderShop() {
       const container = document.getElementById('shopItemsContainer');
+      if (!container) return;
       const items = SHOP_DATA[currentShopTab] || [];
 
       container.innerHTML = items.map(item => {
@@ -2698,6 +2884,10 @@
     }
 
     function processPortalTopup() {
+      if (portalContext.isEmbedded) {
+        showToast('Top Up lokal dinonaktifkan saat terhubung dengan Dompet Portal.', 'warning');
+        return;
+      }
       const pkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
       const method = TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0];
       const totalAdded = pkg.amount + pkg.bonusMoney;
@@ -2715,6 +2905,10 @@
     }
 
     function redeemPortalVoucher() {
+      if (portalContext.isEmbedded) {
+        showToast('Voucher lokal dinonaktifkan saat terhubung dengan Dompet Portal.', 'warning');
+        return;
+      }
       const input = document.getElementById('topupPromoInput');
       if (!input) return;
       const code = input.value.trim().toUpperCase();
@@ -2755,6 +2949,7 @@
     // ==================== LOCATIONS (SPOT MEMANCING) ====================
     function renderLocations() {
       const container = document.getElementById('locationsContainer');
+      if (!container) return;
       container.innerHTML = LOCATIONS.map(loc => {
         const isUnlocked = state.unlockedLocations.includes(loc.id);
         const isCurrent = state.location === loc.id;
@@ -2843,12 +3038,14 @@
         return val >= q.target && !state.claimedQuests[q.id];
       });
       const badge = document.getElementById('questBadge');
+      if (!badge) return;
       if (hasClaimable) badge.classList.remove('hidden');
       else badge.classList.add('hidden');
     }
 
     function renderQuests() {
       const container = document.getElementById('questsContainer');
+      if (!container) return;
       const list = QUEST_TEMPLATES[currentQuestTab] || [];
 
       container.innerHTML = list.map(q => {
@@ -2869,7 +3066,7 @@
         return `
           <div class="bg-slate-800/80 border ${isDone && !isClaimed ? 'border-emerald-400' : 'border-slate-700'} rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex-1">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <h4 class="font-bold text-sm text-white">${q.title}</h4>
                 <span class="text-[11px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded">
                   +${formatRupiah(q.rewardMoney)} ${q.rewardVip > 0 ? `& +${q.rewardVip} Tiket VIP` : ''}
@@ -2941,26 +3138,30 @@
     }
 
     // ==================== ENSIKLOPEDIA / FISH DEX ====================
-    function filterDex(rarity) {
+    function filterDex(rarity, btnEl) {
       currentDexFilter = rarity;
       document.querySelectorAll('.dex-filter').forEach(btn => {
         btn.classList.remove('bg-indigo-500', 'text-white');
         btn.classList.add('bg-slate-800');
       });
-      event.target.classList.remove('bg-slate-800');
-      event.target.classList.add('bg-indigo-500', 'text-white');
+      if (btnEl) {
+        btnEl.classList.remove('bg-slate-800');
+        btnEl.classList.add('bg-indigo-500', 'text-white');
+      }
       renderDex();
     }
 
     function renderDex() {
       const unlockedCount = Object.keys(state.dex).length;
-      document.getElementById('dexProgress').textContent = `${unlockedCount}/${FISH_DB.length}`;
+      const dexProgressEl = document.getElementById('dexProgress');
+      if (dexProgressEl) dexProgressEl.textContent = `${unlockedCount}/${FISH_DB.length}`;
 
       const list = currentDexFilter === 'ALL'
         ? FISH_DB
         : FISH_DB.filter(f => f.rarity === currentDexFilter);
 
       const container = document.getElementById('dexContainer');
+      if (!container) return;
       container.innerHTML = list.map(fish => {
         const record = state.dex[fish.id];
         const isCaught = !!record;
@@ -2983,6 +3184,7 @@
     // ==================== TOAST NOTIFICATIONS ====================
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
+      if (!container) return;
       const colors = {
         success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
         error: 'bg-rose-900/95 border-rose-400 text-rose-100',
@@ -3028,6 +3230,7 @@
       initCustomAssets();
       updateAdminAssetLockUI();
       registerAllShopItemsToPortal();
+      setupMainActionButton();
       resizeCanvas();
       initAmbientFish();
       updateHUD();
