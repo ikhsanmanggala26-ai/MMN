@@ -224,19 +224,45 @@
             <div id="vipTimerText" class="text-[10px] text-amber-200">Sisa: 15 Lemparan</div>
           </div>
 
+          <!-- Camera Zoom Controls (Bottom Left of Canvas) -->
+          <div id="canvasZoomControls" class="absolute bottom-12 sm:bottom-3 left-3 z-20 flex items-center gap-1 bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-1 shadow-lg pointer-events-auto">
+            <button type="button" onclick="adjustCanvasZoom(-0.15)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-sky-300 flex items-center justify-center transition" title="Perkecil Layar (Zoom Out)">
+              <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+            </button>
+            <button type="button" id="zoomResetBtn" onclick="resetCanvasZoom()" class="px-2 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-[11px] font-extrabold text-slate-200 min-w-[46px] text-center transition" title="Reset Zoom ke 100%">
+              100%
+            </button>
+            <button type="button" onclick="adjustCanvasZoom(0.15)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-sky-300 flex items-center justify-center transition" title="Perbesar Layar (Zoom In)">
+              <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+            </button>
+          </div>
+
           <!-- Equipped Gear Overlay (Top Right of Canvas) -->
-          <div class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-700/70 rounded-xl p-2.5 text-[11px] sm:text-xs space-y-1 max-w-[235px] sm:max-w-xs pointer-events-none">
-            <div class="font-bold text-sky-300 flex items-center justify-between gap-2 pb-0.5 border-b border-slate-800">
-              <span class="flex items-center gap-1.5"><i class="fa-solid fa-toolbox"></i> Perlengkapan Aktif</span>
-              <span id="hudTotalLuck" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+10% Lucky</span>
+          <div id="equippedGearBox" class="absolute top-3 right-3 z-20 flex items-start justify-end pointer-events-auto">
+            <!-- Compact Pill When Hidden -->
+            <button id="gearExpandBtn" onclick="toggleGearHud()" class="hidden bg-slate-950/85 hover:bg-slate-900 backdrop-blur-md border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-sky-300 shadow-lg flex items-center gap-1.5 transition" title="Tampilkan Perlengkapan Aktif">
+              <span class="font-extrabold text-amber-300">&lt;</span>
+              <i class="fa-solid fa-toolbox"></i>
+              <span id="hudTotalLuckMini" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+10%</span>
+            </button>
+
+            <!-- Full Panel When Expanded -->
+            <div id="gearFullPanel" class="bg-slate-950/85 backdrop-blur-md border border-slate-700/70 rounded-xl p-2.5 text-[11px] sm:text-xs space-y-1 max-w-[235px] sm:max-w-xs shadow-lg">
+              <div class="font-bold text-sky-300 flex items-center justify-between gap-2 pb-1 border-b border-slate-800">
+                <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-toolbox"></i> Perlengkapan Aktif</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="hudTotalLuck" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">+10% Lucky</span>
+                  <button onclick="toggleGearHud()" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-extrabold text-xs flex items-center justify-center transition" title="Sembunyikan Perlengkapan Aktif">&gt;</button>
+                </div>
+              </div>
+              <div class="text-slate-300 truncate"><span class="text-slate-400">Joran:</span> <span id="hudRod" class="font-semibold text-white">Joran Bambu Cendani (+0%)</span></div>
+              <div class="text-slate-300 truncate"><span class="text-slate-400">Benang:</span> <span id="hudLine" class="font-semibold text-white">Senar Nilon Biasa</span></div>
+              <div class="text-slate-300 truncate"><span class="text-slate-400">Kail:</span> <span id="hudHook" class="font-semibold text-white">Kail Besi Kecil (+0%)</span></div>
+              <div class="text-slate-300 truncate"><span class="text-slate-400">Umpan:</span> <span id="hudBait" class="font-semibold text-amber-300">Pelet Ikan (∞) (+0%)</span></div>
+              <div class="text-slate-300 truncate"><span class="text-slate-400">Pemancing:</span> <span id="hudAngler" class="font-semibold text-sky-200">Kang Ujang (+0%)</span></div>
+              <div class="text-slate-300 truncate"><span class="text-slate-400">Peta Spot:</span> <span id="hudSpotLuck" class="font-semibold text-teal-200">Empang Desa Sunda (+0%)</span></div>
+              <div id="hudVipRow" class="text-slate-400 truncate"><span class="text-slate-400">Pass VIP:</span> <span id="hudVipLuck" class="font-semibold text-slate-400">Tidak Aktif (+0%)</span></div>
             </div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Joran:</span> <span id="hudRod" class="font-semibold text-white">Joran Bambu Cendani (+0%)</span></div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Benang:</span> <span id="hudLine" class="font-semibold text-white">Senar Nilon Biasa</span></div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Kail:</span> <span id="hudHook" class="font-semibold text-white">Kail Besi Kecil (+0%)</span></div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Umpan:</span> <span id="hudBait" class="font-semibold text-amber-300">Pelet Ikan (∞) (+0%)</span></div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Pemancing:</span> <span id="hudAngler" class="font-semibold text-sky-200">Kang Ujang (+0%)</span></div>
-            <div class="text-slate-300 truncate"><span class="text-slate-400">Peta Spot:</span> <span id="hudSpotLuck" class="font-semibold text-teal-200">Empang Desa Sunda (+0%)</span></div>
-            <div id="hudVipRow" class="text-slate-400 truncate"><span class="text-slate-400">Pass VIP:</span> <span id="hudVipLuck" class="font-semibold text-slate-400">Tidak Aktif (+0%)</span></div>
           </div>
 
           <!-- Status Prompt Banner in Canvas -->
@@ -1146,6 +1172,25 @@
     let currentDexFilter = 'ALL';
     let selectedTopupPackageId = 'tp_starter';
     let selectedTopupMethodId = 'qris';
+    let isGearHudHidden = false;
+
+    function applyGearHudVisibility() {
+      const fullPanel = document.getElementById('gearFullPanel');
+      const expandBtn = document.getElementById('gearExpandBtn');
+      if (!fullPanel || !expandBtn) return;
+      if (isGearHudHidden) {
+        fullPanel.classList.add('hidden');
+        expandBtn.classList.remove('hidden');
+      } else {
+        fullPanel.classList.remove('hidden');
+        expandBtn.classList.add('hidden');
+      }
+    }
+
+    function toggleGearHud() {
+      isGearHudHidden = !isGearHudHidden;
+      applyGearHudVisibility();
+    }
 
     // ==================== PORTAL GAMEZONE ID SDK BRIDGE ====================
     let portalContext = {
@@ -2068,6 +2113,19 @@
     let bobberPos = { x: 0.62, y: 0.58, vy: 0 };
     let rodBend = 0;
 
+    // Camera Zoom & Pan State (Safe Bounds)
+    const MIN_ZOOM = 0.7;
+    const MAX_ZOOM = 2.0;
+    let targetZoom = 1.0;
+    let currentZoom = 1.0;
+    let cameraPanX = 0;
+    let cameraPanY = 0;
+    let isDraggingCamera = false;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    let initialPinchDist = 0;
+    let initialPinchZoom = 1.0;
+
     let currentHookedFish = null;
     let catchProgress = 30;
     let tension = 45;
@@ -2075,11 +2133,122 @@
     let fishPullDirection = 1;
     let fishPullTimer = 0;
 
+    function clampCameraPan(w, h, zoom) {
+      if (!Number.isFinite(w) || !Number.isFinite(h) || !Number.isFinite(zoom) || zoom <= 1.0) {
+        cameraPanX = 0;
+        cameraPanY = 0;
+        return;
+      }
+      const maxPanX = (w * (zoom - 1)) * 0.45;
+      const maxPanY = (h * (zoom - 1)) * 0.45;
+      cameraPanX = Math.max(-maxPanX, Math.min(maxPanX, cameraPanX));
+      cameraPanY = Math.max(-maxPanY, Math.min(maxPanY, cameraPanY));
+    }
+
+    function updateZoomLabel() {
+      const labelEl = document.getElementById('zoomResetBtn');
+      if (labelEl) {
+        labelEl.textContent = `${Math.round(targetZoom * 100)}%`;
+      }
+    }
+
+    function adjustCanvasZoom(delta) {
+      if (!Number.isFinite(delta)) return;
+      targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, +(targetZoom + delta).toFixed(2)));
+      if (targetZoom <= 1.0) {
+        cameraPanX = 0;
+        cameraPanY = 0;
+      }
+      updateZoomLabel();
+    }
+
+    function resetCanvasZoom() {
+      targetZoom = 1.0;
+      cameraPanX = 0;
+      cameraPanY = 0;
+      updateZoomLabel();
+    }
+
+    function setupCanvasZoomInteractions() {
+      if (!canvas) return;
+      canvas.style.touchAction = 'none';
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 0.12 : -0.12;
+        adjustCanvasZoom(step);
+      }, { passive: false });
+
+      canvas.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        resetCanvasZoom();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (targetZoom <= 1.0) return;
+        isDraggingCamera = true;
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingCamera) return;
+        const dx = e.clientX - lastDragX;
+        const dy = e.clientY - lastDragY;
+        lastDragX = e.clientX;
+        lastDragY = e.clientY;
+        const w = canvas.width / (window.devicePixelRatio || 1);
+        const h = canvas.height / (window.devicePixelRatio || 1);
+        cameraPanX += dx;
+        cameraPanY += dy;
+        clampCameraPan(w, h, currentZoom);
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDraggingCamera = false;
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          isDraggingCamera = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          initialPinchDist = Math.hypot(dx, dy);
+          initialPinchZoom = targetZoom;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && initialPinchDist > 0) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const scaleFactor = dist / initialPinchDist;
+          targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, +(initialPinchZoom * scaleFactor).toFixed(2)));
+          if (targetZoom <= 1.0) {
+            cameraPanX = 0;
+            cameraPanY = 0;
+          }
+          updateZoomLabel();
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        initialPinchDist = 0;
+      });
+    }
+
     function resizeCanvas() {
+      if (!canvas || !canvas.parentElement) return;
       const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      const dpr = window.devicePixelRatio || 1;
+      const safeW = Math.max(1, Math.floor(rect.width));
+      const safeH = Math.max(1, Math.floor(rect.height));
+      canvas.width = safeW * dpr;
+      canvas.height = safeH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      clampCameraPan(safeW, safeH, currentZoom);
     }
     window.addEventListener('resize', resizeCanvas);
 
@@ -2116,22 +2285,54 @@
     }
 
     function drawScene(time) {
-      const w = canvas.width / window.devicePixelRatio;
-      const h = canvas.height / window.devicePixelRatio;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      if (w <= 0 || h <= 0) return;
+
+      // Smooth zoom interpolation
+      currentZoom += (targetZoom - currentZoom) * 0.16;
+      if (Math.abs(targetZoom - currentZoom) < 0.001) currentZoom = targetZoom;
+      clampCameraPan(w, h, currentZoom);
+
       const { loc, angler } = getEquippedGear();
       const horizonY = h * 0.42;
 
       ctx.clearRect(0, 0, w, h);
 
+      // Base full-screen sky & water backdrop so zooming out never shows empty borders
+      const baseSkyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.5);
+      baseSkyGrad.addColorStop(0, loc.skyTop);
+      baseSkyGrad.addColorStop(1, loc.skyBottom);
+      ctx.fillStyle = baseSkyGrad;
+      ctx.fillRect(0, 0, w, h * 0.52);
+
+      const baseWaterGrad = ctx.createLinearGradient(0, h * 0.45, 0, h);
+      baseWaterGrad.addColorStop(0, loc.waterTop);
+      baseWaterGrad.addColorStop(1, loc.waterBottom);
+      ctx.fillStyle = baseWaterGrad;
+      ctx.fillRect(0, h * 0.48, w, h * 0.52);
+
+      // Apply Camera Zoom & Pan Transform
+      ctx.save();
+      const pivotX = w * 0.46;
+      const pivotY = h * 0.54;
+      ctx.translate(pivotX + cameraPanX, pivotY + cameraPanY);
+      ctx.scale(currentZoom, currentZoom);
+      ctx.translate(-pivotX, -pivotY);
+
+      const extLeft = -w * 0.5;
+      const extWidth = w * 2.0;
+
       const bgImg = LOADED_IMAGES[`scene:bg_${loc.id}`];
       if (bgImg) {
-        ctx.drawImage(bgImg, 0, 0, w, horizonY + 8);
+        ctx.drawImage(bgImg, extLeft, -h * 0.25, extWidth, horizonY + h * 0.25 + 8);
       } else {
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+        const skyGrad = ctx.createLinearGradient(0, -h * 0.25, 0, horizonY);
         skyGrad.addColorStop(0, loc.skyTop);
         skyGrad.addColorStop(1, loc.skyBottom);
         ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, w, horizonY);
+        ctx.fillRect(extLeft, -h * 0.25, extWidth, horizonY + h * 0.25);
 
         ctx.save();
         const sunGrad = ctx.createRadialGradient(w * 0.78, horizonY * 0.34, 4, w * 0.78, horizonY * 0.34, 42);
@@ -2146,10 +2347,12 @@
 
         ctx.fillStyle = loc.hillColor;
         ctx.beginPath();
-        ctx.moveTo(0, horizonY);
+        ctx.moveTo(extLeft, horizonY);
+        ctx.quadraticCurveTo(-w * 0.22, horizonY - 42, 0, horizonY - 8);
         ctx.quadraticCurveTo(w * 0.22, horizonY - 46, w * 0.46, horizonY);
         ctx.quadraticCurveTo(w * 0.72, horizonY - 58, w, horizonY - 12);
-        ctx.lineTo(w, horizonY);
+        ctx.quadraticCurveTo(w * 1.25, horizonY - 48, w * 1.5, horizonY);
+        ctx.lineTo(w * 1.5, horizonY);
         ctx.closePath();
         ctx.fill();
 
@@ -2161,44 +2364,86 @@
         ctx.fill();
       }
 
-      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      const waterGrad = ctx.createLinearGradient(0, horizonY, 0, h * 1.35);
       waterGrad.addColorStop(0, loc.waterTop);
       waterGrad.addColorStop(1, loc.waterBottom);
       ctx.fillStyle = waterGrad;
-      ctx.fillRect(0, horizonY, w, h - horizonY);
 
-      ctx.save();
-      for (let i = 0; i < 14; i++) {
-        const wy = horizonY + 12 + ((i * 23 + time * 0.015) % (h - horizonY - 16));
-        const depthT = (wy - horizonY) / (h - horizonY);
-        const wx = ((i * 137 + Math.sin(time * 0.001 + i) * 35) % (w + 80)) - 40;
-        const ww = 30 + depthT * 75;
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.04 + depthT * 0.05})`;
-        ctx.beginPath();
-        ctx.ellipse(wx, wy, ww, 1.5 + depthT * 1.5, 0, 0, Math.PI * 2);
-        ctx.fill();
+      // Gelombang permukaan air yang bergoyang lembut
+      ctx.beginPath();
+      ctx.moveTo(extLeft, horizonY);
+      const waveStep = 24;
+      for (let wx = extLeft; wx <= extLeft + extWidth + waveStep; wx += waveStep) {
+        const wy = horizonY
+          + Math.sin(wx * 0.018 + time * 0.0026) * 2.6
+          + Math.cos(wx * 0.035 - time * 0.0019) * 1.3;
+        ctx.lineTo(wx, wy);
       }
+      ctx.lineTo(extLeft + extWidth, h * 1.35);
+      ctx.lineTo(extLeft, h * 1.35);
+      ctx.closePath();
+      ctx.fill();
+
+      // Garis kilau permukaan horizon yang bergoyang mengikuti ombak
+      ctx.save();
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.38)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let wx = extLeft; wx <= extLeft + extWidth + waveStep; wx += waveStep) {
+        const wy = horizonY
+          + Math.sin(wx * 0.018 + time * 0.0026) * 2.6
+          + Math.cos(wx * 0.035 - time * 0.0019) * 1.3;
+        if (wx === extLeft) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+
+      // Lapisan riak gelombang air yang bergoyang di permukaan dan kedalaman
+      const waveRows = [0.06, 0.16, 0.28, 0.43, 0.60, 0.78];
+      waveRows.forEach((depthRatio, rowIdx) => {
+        const baseRowY = horizonY + (h - horizonY) * depthRatio;
+        const rowAmp = Math.max(1.5, 4.2 - rowIdx * 0.45);
+        const rowFreq = 0.014 + rowIdx * 0.003;
+        const rowSpeed = (rowIdx % 2 === 0 ? 1 : -1) * (0.0022 + rowIdx * 0.0003);
+        const swayX = Math.sin(time * 0.0015 + rowIdx * 1.3) * 18;
+
+        ctx.strokeStyle = `rgba(186, 230, 253, ${Math.max(0.06, 0.22 - rowIdx * 0.026)})`;
+        ctx.lineWidth = Math.max(1.1, 2.2 - rowIdx * 0.18);
+
+        for (let seg = -1; seg <= 6; seg++) {
+          const segStartX = seg * (w * 0.26) + swayX + (rowIdx * 37);
+          const segLen = w * 0.14;
+          ctx.beginPath();
+          for (let sx = 0; sx <= segLen; sx += 14) {
+            const px = segStartX + sx;
+            const py = baseRowY + Math.sin((px + sx) * rowFreq + time * rowSpeed + rowIdx) * rowAmp;
+            if (sx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      });
       ctx.restore();
 
+      // Render animated underwater ambient fish silhouettes
       ambientFish.forEach(af => {
         af.x += af.speed;
-        if (af.x > 1.12) af.x = -0.12;
-        if (af.x < -0.12) af.x = 1.12;
+        if (af.x > 1.15) af.x = -0.15;
+        if (af.x < -0.15) af.x = 1.15;
 
-        const fy = horizonY + 18 + af.depth * (h - horizonY - 34) + Math.sin(time * 0.003 + af.phase) * 3;
         const fx = af.x * w;
-        const scale = 0.55 + af.depth * 0.75;
+        const fy = horizonY + af.depth * (h - horizonY) + Math.sin(time * 0.003 + af.phase) * 4;
         const dir = af.speed >= 0 ? 1 : -1;
 
         ctx.save();
         ctx.translate(fx, fy);
-        ctx.scale(dir * scale, scale * 0.85);
-        ctx.fillStyle = `rgba(2, 6, 23, ${0.18 + af.depth * 0.16})`;
+        ctx.scale(dir, 1);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.22)';
         ctx.beginPath();
-        ctx.ellipse(0, 0, af.baseSize, af.baseSize * 0.42, 0, 0, Math.PI * 2);
-        ctx.moveTo(-af.baseSize * 0.85, 0);
-        ctx.lineTo(-af.baseSize * 1.45, -af.baseSize * 0.42);
-        ctx.lineTo(-af.baseSize * 1.45, af.baseSize * 0.42);
+        ctx.ellipse(0, 0, af.baseSize * 0.65, af.baseSize * 0.26, 0, 0, Math.PI * 2);
+        ctx.moveTo(-af.baseSize * 0.55, 0);
+        ctx.lineTo(-af.baseSize * 0.95, -af.baseSize * 0.25);
+        ctx.lineTo(-af.baseSize * 0.95, af.baseSize * 0.25);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
@@ -2222,46 +2467,300 @@
       }
 
       const pierImg = LOADED_IMAGES['scene:pier'];
-      if (pierImg) {
-        ctx.drawImage(pierImg, 0, h * 0.48, w * 0.34, h * 0.52);
-      } else {
-        ctx.fillStyle = '#291509';
-        ctx.fillRect(w * 0.06, h * 0.68, 12, h * 0.32);
-        ctx.fillRect(w * 0.21, h * 0.68, 12, h * 0.32);
+      const isBoatSpot = ['toba', 'musi', 'kapuas', 'derawan', 'banda', 'komodo', 'wakatobi', 'rajaampat', 'palung'].includes(loc.id);
+      const boatBobY = isBoatSpot ? Math.sin(time * 0.0035) * 3.2 : 0;
+      const boatTilt = isBoatSpot ? Math.sin(time * 0.0028) * 0.018 : 0;
 
-        ctx.fillStyle = '#451a03';
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.66);
-        ctx.lineTo(w * 0.27, h * 0.66);
-        ctx.lineTo(w * 0.27, h * 0.71);
-        ctx.lineTo(0, h * 0.71);
-        ctx.closePath();
-        ctx.fill();
+      const drawSubmergedPiling = (px, topY, pWidth, pHeight, waterLineY, dryColor, wetColor) => {
+        const dryH = Math.max(0, waterLineY - topY);
+        const subH = Math.max(0, (topY + pHeight) - waterLineY);
 
-        const deckGrad = ctx.createLinearGradient(0, h * 0.57, w * 0.27, h * 0.66);
-        deckGrad.addColorStop(0, '#92400e');
-        deckGrad.addColorStop(1, '#78350f');
-        ctx.fillStyle = deckGrad;
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.57);
-        ctx.lineTo(w * 0.22, h * 0.57);
-        ctx.lineTo(w * 0.27, h * 0.66);
-        ctx.lineTo(0, h * 0.66);
-        ctx.closePath();
-        ctx.fill();
+        // Bagian tiang di atas permukaan air
+        if (dryH > 0) {
+          ctx.fillStyle = dryColor;
+          ctx.fillRect(px, topY, pWidth, dryH);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+          ctx.fillRect(px + pWidth * 0.65, topY, pWidth * 0.35, dryH);
+        }
 
-        ctx.strokeStyle = 'rgba(28, 10, 0, 0.45)';
-        ctx.lineWidth = 1.5;
-        for (let p = 0.04; p < 0.25; p += 0.042) {
+        // Bagian tiang yang terendam di dalam air (efek pembiasan & memudar ke dasar)
+        if (subH > 0) {
+          ctx.save();
+          const subGrad = ctx.createLinearGradient(0, waterLineY, 0, waterLineY + subH * 0.85);
+          subGrad.addColorStop(0, wetColor);
+          subGrad.addColorStop(0.55, 'rgba(6, 78, 59, 0.42)');
+          subGrad.addColorStop(1, 'rgba(2, 6, 23, 0.12)');
+          ctx.fillStyle = subGrad;
+          ctx.fillRect(px + 1, waterLineY, pWidth - 2, subH);
+
+          // Garis batas permukaan air & riak melingkar pada tiang
+          const waveShift = Math.sin(time * 0.004 + px * 0.05) * 1.5;
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(w * p, h * 0.57);
-          ctx.lineTo(w * (p + 0.03), h * 0.66);
+          ctx.ellipse(px + pWidth * 0.5, waterLineY + waveShift, pWidth * 1.35, 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      };
+
+      if (pierImg) {
+        ctx.drawImage(pierImg, 0, h * 0.48 + boatBobY, w * 0.34, h * 0.52);
+      } else {
+        ctx.save();
+        if (isBoatSpot) {
+          ctx.translate(w * 0.15, h * 0.62 + boatBobY);
+          ctx.rotate(boatTilt);
+          ctx.translate(-w * 0.15, -h * 0.62);
+        }
+
+        if (loc.id === 'empang' || loc.id === 'rawapening') {
+          // Dermaga Bambu Pedesaan + Tiang Terendam Air & Lentera Hangat
+          const waterLineY = h * 0.695;
+          [-w * 0.32, -w * 0.18, -w * 0.05, w * 0.05, w * 0.15, w * 0.24].forEach(px => {
+            drawSubmergedPiling(px, h * 0.655, 10, h * 0.70, waterLineY, '#3f2e18', 'rgba(30, 58, 47, 0.78)');
+          });
+
+          // Tiang Lentera bambu di ujung dermaga
+          ctx.fillStyle = '#65a30d';
+          ctx.fillRect(w * 0.235, h * 0.45, 5, h * 0.14);
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(w * 0.238, h * 0.46, 5, 0, Math.PI * 2);
+          ctx.fill();
+          const lanternGlow = ctx.createRadialGradient(w * 0.238, h * 0.46, 2, w * 0.238, h * 0.46, 24);
+          lanternGlow.addColorStop(0, 'rgba(254, 240, 138, 0.6)');
+          lanternGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = lanternGlow;
+          ctx.beginPath();
+          ctx.arc(w * 0.238, h * 0.46, 24, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Susunan Batang Bambu Horizontal
+          const bambooGrad = ctx.createLinearGradient(0, h * 0.57, 0, h * 0.67);
+          bambooGrad.addColorStop(0, '#84cc16');
+          bambooGrad.addColorStop(0.5, '#65a30d');
+          bambooGrad.addColorStop(1, '#3f6212');
+          ctx.fillStyle = bambooGrad;
+          ctx.beginPath();
+          ctx.moveTo(extLeft, h * 0.57);
+          ctx.lineTo(w * 0.23, h * 0.57);
+          ctx.lineTo(w * 0.27, h * 0.66);
+          ctx.lineTo(extLeft, h * 0.66);
+          ctx.closePath();
+          ctx.fill();
+
+          // Ruas Bambu & Tali Ijuk
+          ctx.strokeStyle = '#1a2e05';
+          ctx.lineWidth = 2;
+          for (let b = 0.59; b <= 0.65; b += 0.02) {
+            ctx.beginPath();
+            ctx.moveTo(extLeft, h * b);
+            ctx.lineTo(w * (0.23 + (b - 0.57) * 0.45), h * b);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.14, h * 0.57);
+          ctx.lineTo(-w * 0.13, h * 0.66);
+          ctx.moveTo(w * 0.06, h * 0.57);
+          ctx.lineTo(w * 0.07, h * 0.66);
+          ctx.moveTo(w * 0.21, h * 0.57);
+          ctx.lineTo(w * 0.24, h * 0.66);
+          ctx.stroke();
+        } else if (loc.id === 'karimunjawa') {
+          // Dermaga Kayu Putih Tropis Karimunjawa + Tiang Terendam Air & Pagar Tali
+          const waterLineY = h * 0.725;
+          [-w * 0.28, -w * 0.10, w * 0.06, w * 0.22].forEach(px => {
+            drawSubmergedPiling(px, h * 0.685, 12, h * 0.70, waterLineY, '#475569', 'rgba(14, 116, 144, 0.75)');
+          });
+
+          const whiteDeck = ctx.createLinearGradient(0, h * 0.57, w * 0.27, h * 0.66);
+          whiteDeck.addColorStop(0, '#f1f5f9');
+          whiteDeck.addColorStop(1, '#cbd5e1');
+          ctx.fillStyle = whiteDeck;
+          ctx.beginPath();
+          ctx.moveTo(extLeft, h * 0.57);
+          ctx.lineTo(w * 0.23, h * 0.57);
+          ctx.lineTo(w * 0.275, h * 0.66);
+          ctx.lineTo(extLeft, h * 0.66);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(extLeft, h * 0.66, w * 0.275 - extLeft, h * 0.035);
+
+          // Tonggak Biru Putih & Tali Tambang
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(-w * 0.07, h * 0.50, 7, h * 0.09);
+          ctx.fillRect(w * 0.03, h * 0.50, 7, h * 0.09);
+          ctx.fillRect(w * 0.13, h * 0.50, 7, h * 0.09);
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(-w * 0.07, h * 0.50, 7, 5);
+          ctx.fillRect(w * 0.03, h * 0.50, 7, 5);
+          ctx.fillRect(w * 0.13, h * 0.50, 7, 5);
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(extLeft, h * 0.52);
+          ctx.quadraticCurveTo(-w * 0.18, h * 0.545, -w * 0.065, h * 0.52);
+          ctx.quadraticCurveTo(-w * 0.02, h * 0.545, w * 0.035, h * 0.52);
+          ctx.quadraticCurveTo(w * 0.08, h * 0.545, w * 0.135, h * 0.52);
+          ctx.stroke();
+        } else if (loc.id === 'palung') {
+          // Kapal Riset & Ekspedisi Laut Dalam (Utuh dari buritan hingga haluan)
+          const hullGrad = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.72);
+          hullGrad.addColorStop(0, '#334155');
+          hullGrad.addColorStop(0.55, '#1e293b');
+          hullGrad.addColorStop(1, '#dc2626');
+          ctx.fillStyle = hullGrad;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.04, h * 0.54);
+          ctx.lineTo(w * 0.01, h * 0.57);
+          ctx.lineTo(w * 0.26, h * 0.57);
+          ctx.lineTo(w * 0.31, h * 0.54);
+          ctx.lineTo(w * 0.27, h * 0.70);
+          ctx.lineTo(-w * 0.01, h * 0.70);
+          ctx.closePath();
+          ctx.fill();
+
+          // Kabin Anjungan Kapal Riset di Buritan
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(-w * 0.02, h * 0.46, w * 0.09, h * 0.11);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(w * 0.01, h * 0.48, w * 0.045, h * 0.035);
+
+          // Garis Kuning Keselamatan & Railing Besi
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.025, h * 0.61);
+          ctx.lineTo(w * 0.285, h * 0.61);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(w * 0.07, h * 0.52, w * 0.17, h * 0.05);
+
+          // Sorotan Lampu Kapal ke Air Gelap
+          const beam = ctx.createLinearGradient(w * 0.28, h * 0.56, w * 0.52, h * 0.85);
+          beam.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+          beam.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.28, h * 0.55);
+          ctx.lineTo(w * 0.55, h * 0.75);
+          ctx.lineTo(w * 0.42, h * 0.95);
+          ctx.closePath();
+          ctx.fill();
+        } else if (['banda', 'komodo'].includes(loc.id)) {
+          // Kapal Pinisi Nusantara (Utuh dengan buritan tinggi, tiang & layar terkembang)
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.02, h * 0.55);
+          ctx.quadraticCurveTo(w * 0.09, h * 0.36, w * 0.02, h * 0.24);
+          ctx.lineTo(w * 0.02, h * 0.55);
+          ctx.fill();
+
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(w * 0.015, h * 0.22, 5, h * 0.36);
+
+          const pinisiHull = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.71);
+          pinisiHull.addColorStop(0, '#b45309');
+          pinisiHull.addColorStop(0.6, '#78350f');
+          pinisiHull.addColorStop(1, '#291509');
+          ctx.fillStyle = pinisiHull;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.05, h * 0.50);
+          ctx.lineTo(w * 0.02, h * 0.57);
+          ctx.lineTo(w * 0.25, h * 0.57);
+          ctx.lineTo(w * 0.31, h * 0.51);
+          ctx.lineTo(w * 0.26, h * 0.70);
+          ctx.lineTo(-w * 0.01, h * 0.70);
+          ctx.closePath();
+          ctx.fill();
+
+          // Ornamen Merah Putih & Emas di Lambung Pinisi
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(-w * 0.03, h * 0.59, w * 0.30, 4);
+          ctx.fillStyle = '#facc15';
+          ctx.fillRect(-w * 0.02, h * 0.62, w * 0.285, 3);
+        } else {
+          // Perahu Tradisional Nusantara Utuh (Buritan melengkung + Haluan lancip)
+          const boatColors = {
+            toba: ['#1e293b', '#dc2626', '#f8fafc'],
+            musi: ['#0369a1', '#facc15', '#92400e'],
+            kapuas: ['#065f46', '#f59e0b', '#78350f'],
+            derawan: ['#0284c7', '#38bdf8', '#f8fafc'],
+            wakatobi: ['#0f766e', '#2dd4bf', '#fef08a'],
+            rajaampat: ['#1d4ed8', '#f97316', '#facc15']
+          };
+          const [hullMain, hullStripe, hullTrim] = boatColors[loc.id] || ['#92400e', '#facc15', '#78350f'];
+
+          // Geladak & Lambung Perahu Utuh Kiri-Kanan
+          ctx.fillStyle = hullMain;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.05, h * 0.52);
+          ctx.quadraticCurveTo(-w * 0.03, h * 0.55, w * 0.02, h * 0.57);
+          ctx.lineTo(w * 0.24, h * 0.57);
+          ctx.quadraticCurveTo(w * 0.30, h * 0.55, w * 0.31, h * 0.52);
+          ctx.quadraticCurveTo(w * 0.29, h * 0.67, w * 0.23, h * 0.69);
+          ctx.lineTo(w * 0.02, h * 0.69);
+          ctx.quadraticCurveTo(-w * 0.03, h * 0.67, -w * 0.05, h * 0.52);
+          ctx.closePath();
+          ctx.fill();
+
+          // Garis Motif Daerah
+          ctx.fillStyle = hullStripe;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.03, h * 0.60);
+          ctx.lineTo(w * 0.285, h * 0.60);
+          ctx.lineTo(w * 0.275, h * 0.63);
+          ctx.lineTo(-w * 0.02, h * 0.63);
+          ctx.closePath();
+          ctx.fill();
+
+          // Bibir Perahu Utuh
+          ctx.strokeStyle = hullTrim;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.05, h * 0.52);
+          ctx.quadraticCurveTo(-w * 0.03, h * 0.55, w * 0.02, h * 0.57);
+          ctx.lineTo(w * 0.24, h * 0.57);
+          ctx.quadraticCurveTo(w * 0.30, h * 0.55, w * 0.31, h * 0.52);
+          ctx.stroke();
+
+          // Cadik Bambu untuk spot laut Timur
+          if (['derawan', 'wakatobi', 'rajaampat'].includes(loc.id)) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.04, h * 0.60);
+            ctx.lineTo(w * 0.01, h * 0.71);
+            ctx.moveTo(w * 0.16, h * 0.60);
+            ctx.lineTo(w * 0.20, h * 0.71);
+            ctx.moveTo(-w * 0.04, h * 0.71);
+            ctx.lineTo(w * 0.28, h * 0.71);
+            ctx.stroke();
+          }
+        }
+
+        // Buih Air di Sekitar Lambung Perahu (Hanya tampil pada spot perahu/kapal)
+        if (isBoatSpot) {
+          ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.03, h * 0.695 + Math.sin(time * 0.005) * 1.5);
+          ctx.quadraticCurveTo(w * 0.13, h * 0.705 - Math.sin(time * 0.005) * 1.5, w * 0.29, h * 0.685);
           ctx.stroke();
         }
+
+        ctx.restore();
       }
 
       const anglerX = w * 0.16;
-      const anglerY = h * 0.61;
+      const anglerY = h * 0.61 + boatBobY;
       const fisherImg = LOADED_IMAGES['scene:fisherman'];
 
       ctx.fillStyle = 'rgba(2, 6, 23, 0.4)';
@@ -2479,6 +2978,9 @@
         ctx.fill();
         ctx.restore();
       }
+
+      // Restore Camera Zoom & Pan Transform
+      ctx.restore();
     }
 
     function updateMainButton() {
@@ -2923,6 +3425,8 @@
 
       const hudTotalLuckEl = document.getElementById('hudTotalLuck');
       if (hudTotalLuckEl) hudTotalLuckEl.textContent = `+${totalLuck}% Lucky`;
+      const hudTotalLuckMiniEl = document.getElementById('hudTotalLuckMini');
+      if (hudTotalLuckMiniEl) hudTotalLuckMiniEl.textContent = `+${totalLuck}%`;
 
       document.getElementById('hudRod').innerHTML = `${rod.name} <span class="text-emerald-400 font-bold">(+${rod.luck}%)</span>`;
       document.getElementById('hudLine').textContent = `${line.name} (Zona ${line.zoneWidth}%)`;
@@ -3586,8 +4090,11 @@
       updateAdminAssetLockUI();
       registerAllShopItemsToPortal();
       setupMainActionButton();
+      setupCanvasZoomInteractions();
       resizeCanvas();
       initAmbientFish();
+      isGearHudHidden = window.innerWidth < 640;
+      applyGearHudVisibility();
       updateHUD();
       updateMainButton();
       requestAnimationFrame(gameLoop);
