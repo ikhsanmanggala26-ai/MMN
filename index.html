@@ -1147,7 +1147,8 @@
       isEmbedded: window.self !== window.top,
       user: null,
       isAdmin: false,
-      pendingPurchase: null
+      pendingPurchase: null,
+      pendingTopup: null
     };
 
     function isPortalAdmin() {
@@ -1203,6 +1204,56 @@
 
       try {
         window.parent.postMessage({ type: 'GZ_REGISTER_ITEMS', items: portalItems }, '*');
+      } catch (e) {}
+      syncInventoryToPortal();
+    }
+
+    function syncInventoryToPortal() {
+      try {
+        const ownedList = [];
+        (state.ownedRods || []).forEach(id => {
+          const it = SHOP_DATA.rods.find(r => r.id === id);
+          if (it) ownedList.push({ id: it.id, name: it.name, category: 'Joran', equipped: state.equippedRod === id });
+        });
+        (state.ownedLines || []).forEach(id => {
+          const it = SHOP_DATA.lines.find(l => l.id === id);
+          if (it) ownedList.push({ id: it.id, name: it.name, category: 'Benang', equipped: state.equippedLine === id });
+        });
+        (state.ownedHooks || []).forEach(id => {
+          const it = SHOP_DATA.hooks.find(h => h.id === id);
+          if (it) ownedList.push({ id: it.id, name: it.name, category: 'Mata Kail', equipped: state.equippedHook === id });
+        });
+        (state.ownedAnglers || []).forEach(id => {
+          const it = SHOP_DATA.anglers.find(a => a.id === id);
+          if (it) ownedList.push({ id: it.id, name: it.name, category: 'Karakter', equipped: state.equippedAngler === id });
+        });
+        Object.entries(state.baitInventory || {}).forEach(([id, qty]) => {
+          const it = SHOP_DATA.baits.find(b => b.id === id);
+          if (it && (it.infinite || qty > 0)) {
+            ownedList.push({
+              id: it.id,
+              name: it.name,
+              category: 'Umpan',
+              qty: it.infinite ? '∞' : qty,
+              equipped: state.equippedBait === id
+            });
+          }
+        });
+        if (state.vipCastsLeft > 0) {
+          ownedList.push({
+            id: 'vip_pass_active',
+            name: `Tiket Pass VIP (+70% Luck)`,
+            category: 'Pass VIP',
+            qty: state.vipCastsLeft,
+            equipped: true
+          });
+        }
+
+        window.parent.postMessage({
+          type: 'GZ_SYNC_INVENTORY',
+          inventory: ownedList,
+          gameBalance: state.money
+        }, '*');
       } catch (e) {}
     }
 
@@ -1266,8 +1317,24 @@
       saveState();
       updateHUD();
       renderShop();
+      syncInventoryToPortal();
       playCoinSound();
       showToast(`Berhasil membeli & memasang ${item.name}!`, 'success');
+    }
+
+    function applyPortalTopupSuccess(pkgId, methodName) {
+      const pkg = TOPUP_PACKAGES.find(p => p.id === pkgId) || TOPUP_PACKAGES[0];
+      const totalAdded = pkg.amount + pkg.bonusMoney;
+      state.money += totalAdded;
+      if (pkg.bonusVip > 0) {
+        state.vipCastsLeft += pkg.bonusVip;
+      }
+      saveState();
+      updateHUD();
+      renderTopupModal();
+      syncInventoryToPortal();
+      playCoinSound();
+      showToast(`Top Up ${methodName || 'Portal'} berhasil! Saldo Portal terpotong ${formatRupiah(pkg.amount)} & +${formatRupiah(totalAdded)} masuk ke game!`, 'success');
     }
 
     window.addEventListener('message', (event) => {
@@ -1279,22 +1346,42 @@
         portalContext.user = msg.user || null;
         if (msg.user) {
           portalContext.isAdmin = msg.user.role === 'admin' || String(msg.user.username || '').toLowerCase() === 'admin';
-          if (typeof msg.user.balance === 'number') {
+          if (typeof msg.user.balance === 'number' && state.money === DEFAULT_STATE.money) {
             state.money = msg.user.balance;
+            saveState();
+          }
+          if (Array.isArray(msg.user.purchasedItems)) {
+            msg.user.purchasedItems.forEach(pItem => {
+              const pid = typeof pItem === 'string' ? pItem : pItem.id;
+              if (!pid) return;
+              if (SHOP_DATA.rods.some(r => r.id === pid) && !state.ownedRods.includes(pid)) state.ownedRods.push(pid);
+              if (SHOP_DATA.lines.some(l => l.id === pid) && !state.ownedLines.includes(pid)) state.ownedLines.push(pid);
+              if (SHOP_DATA.hooks.some(h => h.id === pid) && !state.ownedHooks.includes(pid)) state.ownedHooks.push(pid);
+              if (SHOP_DATA.anglers.some(a => a.id === pid) && !state.ownedAnglers.includes(pid)) state.ownedAnglers.push(pid);
+            });
             saveState();
           }
         } else {
           portalContext.isAdmin = false;
         }
         updateAdminAssetLockUI();
+        registerAllShopItemsToPortal();
         updateHUD();
         if (!document.getElementById('shopModal').classList.contains('hidden')) renderShop();
+      } else if (msg.type === 'GZ_REQUEST_ITEMS' || msg.type === 'GZ_GET_INVENTORY') {
+        registerAllShopItemsToPortal();
       } else if (msg.type === 'GZ_PURCHASE_SUCCESS' && msg.item) {
         const boughtId = msg.item.id;
         const price = Number(msg.item.price || 0);
         if (portalContext.user && typeof portalContext.user.balance === 'number') {
           portalContext.user.balance = Math.max(0, portalContext.user.balance - price);
-          state.money = portalContext.user.balance;
+        }
+        if (boughtId && boughtId.startsWith('topup_')) {
+          const pkgId = boughtId.replace('topup_', '');
+          const pendingTp = portalContext.pendingTopup;
+          portalContext.pendingTopup = null;
+          applyPortalTopupSuccess(pkgId, pendingTp ? pendingTp.methodName : 'Saldo Portal');
+          return;
         }
         const pending = portalContext.pendingPurchase;
         portalContext.pendingPurchase = null;
@@ -2519,6 +2606,7 @@
 
       saveState();
       syncProgressToPortal();
+      syncInventoryToPortal();
       if (state.stats.monthlyCaught === 1) {
         unlockPortalAchievement('ach_mancing_first', 'Tangkapan Pertama Nusantara', 'Berhasil memancing ikan pertama di Mancing Mania Nusantara!');
       }
@@ -2566,6 +2654,7 @@
       state.stats.monthlyEarned += total;
       saveState();
       updateHUD();
+      syncInventoryToPortal();
       playCoinSound();
       showToast(`Berhasil menjual ${count} tangkapan senilai ${formatRupiah(total)}!`, 'success');
     }
@@ -2660,13 +2749,6 @@
     function openModal(id) {
       if (id === 'assetModal' && !isPortalAdmin()) {
         showToast('Akses terkunci! Fitur Manajer Aset hanya dapat dibuka oleh Admin Portal.', 'error');
-        return;
-      }
-      if (id === 'topupModal' && portalContext.isEmbedded) {
-        showToast('Kamu bermain lewat Portal GameZone ID. Silakan lakukan Top Up melalui Dompet Utama Portal!', 'info');
-        try {
-          window.parent.postMessage({ type: 'GZ_OPEN_TOPUP' }, '*');
-        } catch (e) {}
         return;
       }
       const modalEl = document.getElementById(id);
@@ -2822,6 +2904,7 @@
       saveState();
       updateHUD();
       renderShop();
+      syncInventoryToPortal();
       showToast('Perlengkapan berhasil diganti!', 'info');
     }
 
@@ -2852,7 +2935,13 @@
 
       const methodGrid = document.getElementById('topupMethodsGrid');
       if (methodGrid) {
-        methodGrid.innerHTML = TOPUP_METHODS.map(m => {
+        const methodsToRender = portalContext.isEmbedded
+          ? [{ id: 'portal_wallet', name: 'Saldo Dompet Portal', icon: 'fa-wallet' }, ...TOPUP_METHODS]
+          : TOPUP_METHODS;
+        if (portalContext.isEmbedded && selectedTopupMethodId === 'qris') {
+          selectedTopupMethodId = 'portal_wallet';
+        }
+        methodGrid.innerHTML = methodsToRender.map(m => {
           const isSelected = m.id === selectedTopupMethodId;
           return `
             <button onclick="selectTopupMethod('${m.id}')" class="p-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${isSelected ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-800'}">
@@ -2864,10 +2953,17 @@
       }
 
       const activePkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
-      const activeMethod = TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0];
+      const activeMethod = (selectedTopupMethodId === 'portal_wallet')
+        ? { id: 'portal_wallet', name: 'Potong Saldo Portal' }
+        : (TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0]);
       const sumEl = document.getElementById('topupSummaryText');
       const bonusEl = document.getElementById('topupBonusText');
-      if (sumEl) sumEl.textContent = `${activePkg.name} — ${formatRupiah(activePkg.amount)} (${activeMethod.name})`;
+      if (sumEl) {
+        const portalBalInfo = (portalContext.isEmbedded && portalContext.user && typeof portalContext.user.balance === 'number')
+          ? ` • Saldo Portal: ${formatRupiah(portalContext.user.balance)}`
+          : '';
+        sumEl.textContent = `${activePkg.name} — ${formatRupiah(activePkg.amount)} (${activeMethod.name}${portalBalInfo})`;
+      }
       if (bonusEl) {
         bonusEl.textContent = `Total Diterima: ${formatRupiah(activePkg.amount + activePkg.bonusMoney)}${activePkg.bonusVip > 0 ? ` + ${activePkg.bonusVip}x Tiket VIP` : ''}`;
       }
@@ -2884,24 +2980,31 @@
     }
 
     function processPortalTopup() {
+      const pkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
+      const method = (selectedTopupMethodId === 'portal_wallet')
+        ? { id: 'portal_wallet', name: 'Saldo Dompet Portal' }
+        : (TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0]);
+
       if (portalContext.isEmbedded) {
-        showToast('Top Up lokal dinonaktifkan saat terhubung dengan Dompet Portal.', 'warning');
+        if (portalContext.user && typeof portalContext.user.balance === 'number' && portalContext.user.balance < pkg.amount) {
+          showToast(`Saldo Dompet Portal tidak cukup (${formatRupiah(portalContext.user.balance)})! Silakan isi saldo utama di Portal.`, 'error');
+          return;
+        }
+        portalContext.pendingTopup = { pkgId: pkg.id, methodName: method.name };
+        try {
+          window.parent.postMessage({
+            type: 'GZ_BUY_ITEM',
+            item: {
+              id: `topup_${pkg.id}`,
+              name: `Top Up ${pkg.name} (+${formatRupiah(pkg.amount + pkg.bonusMoney)})`,
+              price: pkg.amount
+            }
+          }, '*');
+        } catch (e) {}
         return;
       }
-      const pkg = TOPUP_PACKAGES.find(p => p.id === selectedTopupPackageId) || TOPUP_PACKAGES[0];
-      const method = TOPUP_METHODS.find(m => m.id === selectedTopupMethodId) || TOPUP_METHODS[0];
-      const totalAdded = pkg.amount + pkg.bonusMoney;
 
-      state.money += totalAdded;
-      if (pkg.bonusVip > 0) {
-        state.vipCastsLeft += pkg.bonusVip;
-      }
-
-      saveState();
-      updateHUD();
-      renderTopupModal();
-      playCoinSound();
-      showToast(`Top Up ${method.name} berhasil! +${formatRupiah(totalAdded)}${pkg.bonusVip > 0 ? ` & +${pkg.bonusVip} VIP` : ''}`, 'success');
+      applyPortalTopupSuccess(pkg.id, method.name);
     }
 
     function redeemPortalVoucher() {
