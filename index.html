@@ -244,37 +244,39 @@
             Tekan tombol "Lempar Kail" di bawah untuk mulai memancing!
           </div>
 
-          <!-- MINIGAME TENSION BAR OVERLAY (Shown when fish bites) -->
-          <div id="reelMinigameUI" class="hidden absolute inset-x-4 sm:inset-x-12 top-1/2 -translate-y-1/2 bg-slate-950/90 backdrop-blur-md border-2 border-amber-400 rounded-2xl p-4 shadow-2xl">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs sm:text-sm font-extrabold text-amber-300 uppercase tracking-wide flex items-center gap-1.5">
-                <i class="fa-solid fa-bolt animate-pulse"></i> IKAN MENYAMBAR! TAHAN & TARIK!
+          <!-- MINIGAME TENSION BAR OVERLAY (Compact at bottom so character & bobber stay visible) -->
+          <div id="reelMinigameUI" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-slate-950/90 backdrop-blur-md border border-amber-400/90 rounded-xl px-3 py-2 shadow-xl z-10">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wide flex items-center gap-1 truncate">
+                <i class="fa-solid fa-bolt animate-pulse"></i> TAHAN & TARIK!
               </span>
-              <span id="fishFightLabel" class="text-xs font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">Perlawanan Sedang</span>
+              <span id="fishFightLabel" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">Perlawanan Sedang</span>
             </div>
 
-            <!-- Progress Catch Bar -->
-            <div class="mb-2">
-              <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
-                <span>Progres Menarik Ikan</span>
-                <span id="catchProgressText" class="font-bold text-emerald-400">30%</span>
+            <div class="grid grid-cols-1 gap-1.5">
+              <!-- Progress Catch Bar -->
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-300 leading-none mb-0.5">
+                  <span>Progres Tarik</span>
+                  <span id="catchProgressText" class="font-bold text-emerald-400">30%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                  <div id="catchProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-75" style="width: 30%;"></div>
+                </div>
               </div>
-              <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-                <div id="catchProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-75" style="width: 30%;"></div>
-              </div>
-            </div>
 
-            <!-- Tension Zone Bar -->
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-300 mb-0.5">
-                <span>Ketegangan Senar (Jaga di Zona Hijau!)</span>
-                <span id="tensionValueText" class="font-bold text-amber-300">Aman</span>
-              </div>
-              <div class="relative w-full h-5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
-                <!-- Sweet Spot Green Zone -->
-                <div id="sweetSpotZone" class="absolute top-0 bottom-0 bg-emerald-500/45 border-x-2 border-emerald-300" style="left: 35%; width: 30%;"></div>
-                <!-- Needle Indicator -->
-                <div id="tensionNeedle" class="absolute top-0 bottom-0 w-2 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-75" style="left: 45%;"></div>
+              <!-- Tension Zone Bar -->
+              <div>
+                <div class="flex justify-between text-[10px] text-slate-300 leading-none mb-0.5">
+                  <span>Ketegangan (Zona Hijau)</span>
+                  <span id="tensionValueText" class="font-bold text-amber-300">Aman</span>
+                </div>
+                <div class="relative w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                  <!-- Sweet Spot Green Zone -->
+                  <div id="sweetSpotZone" class="absolute top-0 bottom-0 bg-emerald-500/45 border-x-2 border-emerald-300" style="left: 35%; width: 30%;"></div>
+                  <!-- Needle Indicator -->
+                  <div id="tensionNeedle" class="absolute top-0 bottom-0 w-1.5 bg-white shadow-[0_0_6px_#fff] rounded-full transition-all duration-75" style="left: 45%;"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -497,9 +499,12 @@
     </div>
   </div>
 
-  <!-- 6. CATCH RESULT MODAL -->
-  <div id="catchModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-sky-400/60 w-full max-w-sm rounded-3xl p-5 text-center shadow-2xl transform transition-all">
+  <!-- 6. CATCH RESULT MODAL (Opens when clicking fish icon in Ember Tangkapan or Buku Ikan) -->
+  <div id="catchModal" onclick="if(event.target===this) closeModal('catchModal')" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-sky-400/60 w-full max-w-sm rounded-3xl p-5 text-center shadow-2xl transform transition-all relative">
+      <button onclick="closeModal('catchModal')" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
       <div id="catchRarityTag" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full border mb-3 uppercase tracking-wider">Langka</div>
       <div id="catchFishArt" class="w-32 h-24 mx-auto my-2 flex items-center justify-center animate-float"></div>
       <h3 id="catchFishName" class="font-game text-2xl text-white mt-2">Arwana Super Red</h3>
@@ -508,17 +513,17 @@
 
       <div class="grid grid-cols-2 gap-2 my-4">
         <div class="bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
-          <div class="text-[10px] text-slate-400">Berat Tangkapan</div>
+          <div id="catchFishWeightLabel" class="text-[10px] text-slate-400">Berat Tangkapan</div>
           <div id="catchFishWeight" class="text-sm font-extrabold text-white">4.25 kg</div>
         </div>
         <div class="bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
-          <div class="text-[10px] text-slate-400">Estimasi Harga</div>
+          <div id="catchFishPriceLabel" class="text-[10px] text-slate-400">Estimasi Harga</div>
           <div id="catchFishPrice" class="text-sm font-extrabold text-amber-300">Rp 350.000</div>
         </div>
       </div>
 
-      <button onclick="closeModal('catchModal')" class="btn-game w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm">
-        Masukkan ke Ember!
+      <button onclick="closeModal('catchModal')" class="btn-game w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-extrabold text-sm">
+        Tutup Detail Ikan
       </button>
     </div>
   </div>
@@ -1201,6 +1206,13 @@
       });
       portalItems.push({ id: 'vip_15', name: 'Tiket Pass VIP Harian (15x +70% Luck)', price: 75000 });
       portalItems.push({ id: 'vip_50', name: 'Pass VIP Sultan (50x +70% Luck)', price: 200000 });
+      (TOPUP_PACKAGES || []).forEach(pkg => {
+        portalItems.push({
+          id: `topup_${pkg.id}`,
+          name: `Top Up ${pkg.name} (+${formatRupiah(pkg.amount + pkg.bonusMoney)})`,
+          price: Number(pkg.amount)
+        });
+      });
 
       try {
         window.parent.postMessage({ type: 'GZ_REGISTER_ITEMS', items: portalItems }, '*');
@@ -1370,6 +1382,13 @@
         if (!document.getElementById('shopModal').classList.contains('hidden')) renderShop();
       } else if (msg.type === 'GZ_REQUEST_ITEMS' || msg.type === 'GZ_GET_INVENTORY') {
         registerAllShopItemsToPortal();
+      } else if (msg.type === 'GZ_EQUIP_ITEM' && msg.itemId) {
+        const eid = msg.itemId;
+        if (SHOP_DATA.rods.some(r => r.id === eid) && state.ownedRods.includes(eid)) equipItem('rods', eid);
+        else if (SHOP_DATA.lines.some(l => l.id === eid) && state.ownedLines.includes(eid)) equipItem('lines', eid);
+        else if (SHOP_DATA.hooks.some(h => h.id === eid) && state.ownedHooks.includes(eid)) equipItem('hooks', eid);
+        else if (SHOP_DATA.anglers.some(a => a.id === eid) && state.ownedAnglers.includes(eid)) equipItem('anglers', eid);
+        else if (SHOP_DATA.baits.some(b => b.id === eid)) equipItem('baits', eid);
       } else if (msg.type === 'GZ_PURCHASE_SUCCESS' && msg.item) {
         const boughtId = msg.item.id;
         const price = Number(msg.item.price || 0);
@@ -1975,15 +1994,49 @@
         const hat = item.hatColor || '#fde047';
         const shirt = item.shirtColor || '#dc2626';
         const skin = item.skinColor || '#f59e0b';
+        let hatMarkup = `<polygon points="45,10 14,32 76,32" fill="${hat}" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" /><line x1="24" y1="26" x2="66" y2="26" stroke="#92400e" stroke-width="1.5" />`;
+        if (item.id === 'angler_sri') {
+          hatMarkup = `<circle cx="45" cy="18" r="9" fill="#1e293b" /><path d="M26,34 Q45,18 64,34" fill="#1e293b" /><circle cx="52" cy="18" r="3.5" fill="#facc15" />`;
+        } else if (item.id === 'angler_ucok') {
+          hatMarkup = `<path d="M28,32 L32,20 L58,20 L62,32 Z" fill="#1e293b" stroke="#dc2626" stroke-width="1.5" />`;
+        } else if (item.id === 'angler_made') {
+          hatMarkup = `<path d="M26,33 Q45,22 64,33 L60,24 L45,17 L30,24 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" /><circle cx="58" cy="26" r="3.5" fill="#facc15" />`;
+        } else if (item.id === 'angler_enggang') {
+          hatMarkup = `<path d="M26,32 Q45,20 64,32 Z" fill="${hat}" stroke="#0f172a" stroke-width="1.5" /><path d="M45,22 L38,7 L45,15 L52,7 Z" fill="#fef08a" stroke="#0f172a" stroke-width="1.2" />`;
+        } else if (item.id === 'angler_siti') {
+          hatMarkup = `<path d="M22,22 Q34,30 45,24 Q56,30 68,22 L62,34 L28,34 Z" fill="${hat}" stroke="#991b1b" stroke-width="1.5" />`;
+        } else if (item.id === 'angler_daeng') {
+          hatMarkup = `<path d="M28,32 L32,20 L58,20 L62,32 Z" fill="#92400e" stroke="#facc15" stroke-width="1.5" />`;
+        } else if (item.id === 'angler_lukas') {
+          hatMarkup = `<path d="M27,31 Q45,23 63,31" stroke="#ea580c" stroke-width="5" fill="none" stroke-linecap="round" /><path d="M36,27 L32,14 M45,25 L45,11 M54,27 L58,14" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round" />`;
+        } else if (item.id === 'angler_ratu' || item.id === 'angler_sultan') {
+          hatMarkup = `<polygon points="27,31 31,16 39,24 45,12 51,24 59,16 63,31" fill="#facc15" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round" /><circle cx="45" cy="23" r="2.5" fill="#10b981" />`;
+        }
         return `
           <svg width="${size}" height="${size}" viewBox="0 0 90 90" class="fish-25d-shadow mx-auto">
-            <ellipse cx="45" cy="81" rx="22" ry="5" fill="#020617" opacity="0.5" />
-            <path d="M26,75 C26,56 64,56 64,75 Z" fill="${shirt}" stroke="#0f172a" stroke-width="1.5" />
-            <circle cx="45" cy="43" r="13" fill="${skin}" stroke="#0f172a" stroke-width="1.5" />
-            <circle cx="41" cy="42" r="1.8" fill="#0f172a" />
-            <circle cx="49" cy="42" r="1.8" fill="#0f172a" />
-            <path d="M41,47 Q45,50 49,47" stroke="#0f172a" stroke-width="1.6" fill="none" stroke-linecap="round" />
-            <polygon points="45,15 18,34 72,34" fill="${hat}" stroke="#0f172a" stroke-width="1.5" />
+            <ellipse cx="45" cy="82" rx="20" ry="4.5" fill="#020617" opacity="0.5" />
+            <!-- Chibi Little Legs & Shoes -->
+            <rect x="35" y="70" width="7" height="10" rx="3.5" fill="#1e293b" />
+            <rect x="48" y="70" width="7" height="10" rx="3.5" fill="#1e293b" />
+            <!-- Chibi Compact Torso -->
+            <rect x="30" y="54" width="30" height="20" rx="9" fill="${shirt}" stroke="#0f172a" stroke-width="1.8" />
+            <path d="M33,57 L57,70" stroke="${hat}" stroke-width="3.5" stroke-linecap="round" opacity="0.85" />
+            <!-- Chibi Cute Little Hands -->
+            <circle cx="27" cy="63" r="4.5" fill="${skin}" stroke="#0f172a" stroke-width="1.5" />
+            <circle cx="63" cy="63" r="4.5" fill="${skin}" stroke="#0f172a" stroke-width="1.5" />
+            <!-- Chibi Oversized Head -->
+            <circle cx="45" cy="39" r="18" fill="${skin}" stroke="#0f172a" stroke-width="2" />
+            <!-- Chibi Sparkling Eyes -->
+            <ellipse cx="38.5" cy="40" rx="3" ry="3.8" fill="#0f172a" />
+            <circle cx="37.5" cy="38.5" r="1.3" fill="#ffffff" />
+            <ellipse cx="51.5" cy="40" rx="3" ry="3.8" fill="#0f172a" />
+            <circle cx="50.5" cy="38.5" r="1.3" fill="#ffffff" />
+            <!-- Rosy Cheeks & Happy Smile -->
+            <ellipse cx="33.5" cy="44" rx="3" ry="1.8" fill="#fb7185" opacity="0.7" />
+            <ellipse cx="56.5" cy="44" rx="3" ry="1.8" fill="#fb7185" opacity="0.7" />
+            <path d="M41.5,45.5 Q45,49.5 48.5,45.5" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round" />
+            <!-- Distinctive Nusantara Chibi Headwear -->
+            ${hatMarkup}
           </svg>
         `;
       }
@@ -2219,101 +2272,215 @@
       if (fisherImg) {
         ctx.drawImage(fisherImg, anglerX - 28, anglerY - 68, 56, 70);
       } else {
-        ctx.fillStyle = angler.shirtColor || '#dc2626';
+        const chibiBounce = fishingState === 'BITING'
+          ? Math.abs(Math.sin(time * 0.025)) * -4
+          : Math.sin(time * 0.004) * 1.5;
+        const cy = anglerY + chibiBounce;
+
+        // Chibi Little Legs
+        ctx.fillStyle = '#1e293b';
         ctx.beginPath();
-        ctx.roundRect(anglerX - 13, anglerY - 38, 26, 34, 8);
+        ctx.roundRect(anglerX - 10, cy - 10, 7, 12, 3);
+        ctx.roundRect(anglerX + 3, cy - 10, 7, 12, 3);
         ctx.fill();
 
+        // Chibi Compact Torso
+        ctx.fillStyle = angler.shirtColor || '#dc2626';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(anglerX - 14, cy - 28, 28, 20, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        // Traditional Sash Accent
+        ctx.strokeStyle = angler.hatColor || '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(anglerX - 10, cy - 25);
+        ctx.lineTo(anglerX + 10, cy - 11);
+        ctx.stroke();
+
+        // Chibi Oversized Cute Head
+        ctx.fillStyle = angler.skinColor || '#f59e0b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(anglerX, cy - 44, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Chibi Rosy Cheeks
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(anglerX - 6, cy - 40, 3, 1.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(anglerX + 11, cy - 40, 3, 1.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chibi Sparkling Eyes (Looking right toward water)
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(anglerX - 2, cy - 44, 2.5, 3.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(anglerX + 8, cy - 44, 2.5, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(anglerX - 1.2, cy - 45.2, 1.1, 0, Math.PI * 2);
+        ctx.arc(anglerX + 8.8, cy - 45.2, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chibi Expression (Excited 'O' mouth when biting, happy smile when idle/waiting)
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        if (fishingState === 'BITING') {
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.arc(anglerX + 3, cy - 37.5, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(anglerX + 3, cy - 39, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        }
+
+        // Chibi Nusantara Hat / Crown
+        ctx.fillStyle = angler.hatColor || '#fde047';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.8;
+        if (angler.id === 'angler_ratu' || angler.id === 'angler_sultan') {
+          ctx.beginPath();
+          ctx.moveTo(anglerX - 15, cy - 54);
+          ctx.lineTo(anglerX - 11, cy - 68);
+          ctx.lineTo(anglerX - 4, cy - 60);
+          ctx.lineTo(anglerX, cy - 71);
+          ctx.lineTo(anglerX + 4, cy - 60);
+          ctx.lineTo(anglerX + 11, cy - 68);
+          ctx.lineTo(anglerX + 15, cy - 54);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(anglerX, cy - 71);
+          ctx.lineTo(anglerX - 24, cy - 52);
+          ctx.lineTo(anglerX + 24, cy - 52);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Chibi Cute Hands Holding Rod
         ctx.fillStyle = angler.skinColor || '#f59e0b';
         ctx.beginPath();
-        ctx.arc(anglerX, anglerY - 48, 10, 0, Math.PI * 2);
+        ctx.arc(anglerX + 12, cy - 22, 4.5, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.fillStyle = angler.hatColor || '#fde047';
-        ctx.beginPath();
-        ctx.moveTo(anglerX, anglerY - 68);
-        ctx.lineTo(anglerX - 20, anglerY - 52);
-        ctx.lineTo(anglerX + 20, anglerY - 52);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#78350f';
-        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
-      const rodStartX = anglerX + 10;
-      const rodStartY = anglerY - 26;
-      const targetBend = fishingState === 'BITING' ? 28 + Math.sin(time * 0.03) * 8 : (fishingState === 'WAITING' ? 6 : 0);
-      rodBend += (targetBend - rodBend) * 0.15;
+      const rodStartX = anglerX + 12;
+      const rodStartY = anglerY - 22;
+      const { rod } = getEquippedGear();
 
-      const rodTipX = rodStartX + w * 0.15;
-      const rodTipY = rodStartY - h * 0.22 + rodBend;
+      if (fishingState === 'BITING') {
+        rodBend = 26 + Math.sin(time * 0.03) * 8;
+      } else if (fishingState === 'WAITING') {
+        rodBend = 6 + Math.sin(time * 0.005) * 2;
+      } else {
+        rodBend = 2;
+      }
 
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 4;
+      const rodTipX = rodStartX + 95;
+      const rodTipY = rodStartY - 68 + rodBend;
+
+      // Fishing Rod
+      ctx.save();
+      ctx.strokeStyle = rod.color || '#a16207';
+      ctx.lineWidth = 4.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(rodStartX, rodStartY);
-      ctx.quadraticCurveTo(rodStartX + w * 0.08, rodStartY - h * 0.16, rodTipX, rodTipY);
+      ctx.quadraticCurveTo(rodStartX + 52, rodStartY - 48, rodTipX, rodTipY);
       ctx.stroke();
 
+      ctx.strokeStyle = rod.accent || '#fde047';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(rodStartX + 18, rodStartY - 14);
+      ctx.quadraticCurveTo(rodStartX + 52, rodStartY - 48, rodTipX, rodTipY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Fishing Line & Bobber when cast
       if (fishingState === 'WAITING' || fishingState === 'BITING') {
+        const bx = bobberPos.x * w;
         const bobOffset = fishingState === 'BITING'
-          ? Math.sin(time * 0.045) * 6
-          : Math.sin(time * 0.005) * 2.5;
-        const bx = bobberPos.x * w + (fishingState === 'BITING' ? Math.cos(time * 0.04) * 5 : 0);
+          ? Math.sin(time * 0.035) * 6
+          : Math.sin(time * 0.006) * 2.5;
         const by = bobberPos.y * h + bobOffset;
 
-        if (fishingState === 'WAITING' && Math.random() < 0.03) {
-          addRipple(bobberPos.x, bobberPos.y, 26);
-        }
         if (fishingState === 'BITING' && Math.random() < 0.25) {
-          addRipple(bobberPos.x, bobberPos.y, 44);
+          addRipple(bobberPos.x, bobberPos.y, 38);
         }
 
-        ctx.strokeStyle = 'rgba(248, 250, 252, 0.78)';
-        ctx.lineWidth = 1.3;
+        // Tension Line
+        ctx.save();
+        ctx.strokeStyle = fishingState === 'BITING' ? 'rgba(253, 224, 71, 0.9)' : 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = fishingState === 'BITING' ? 2 : 1.3;
         ctx.beginPath();
         ctx.moveTo(rodTipX, rodTipY);
-        ctx.quadraticCurveTo((rodTipX + bx) * 0.5, Math.max(rodTipY, by) + 12, bx, by);
-        ctx.stroke();
-
-        const bobImg = LOADED_IMAGES['scene:bobber'];
-        if (bobImg) {
-          ctx.drawImage(bobImg, bx - 12, by - 14, 24, 28);
+        if (fishingState === 'BITING') {
+          ctx.lineTo(bx, by);
         } else {
+          ctx.quadraticCurveTo((rodTipX + bx) * 0.5, Math.max(rodTipY, by) + 18, bx, by);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Bobber
+        const bobberImg = LOADED_IMAGES['scene:bobber'];
+        if (bobberImg) {
+          ctx.drawImage(bobberImg, bx - 12, by - 12, 24, 24);
+        } else {
+          ctx.save();
           ctx.fillStyle = '#ef4444';
           ctx.beginPath();
-          ctx.arc(bx, by - 3, 6, Math.PI, 0);
+          ctx.arc(bx, by - 2, 6.5, Math.PI, 0);
           ctx.fill();
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = '#f8fafc';
           ctx.beginPath();
-          ctx.arc(bx, by - 3, 6, 0, Math.PI);
+          ctx.arc(bx, by - 2, 6.5, 0, Math.PI);
           ctx.fill();
           ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(bx, by - 2, 6.5, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.restore();
         }
       }
 
+      // Splash Particles
       for (let i = splashParticles.length - 1; i >= 0; i--) {
         const sp = splashParticles[i];
         sp.x += sp.vx / w;
         sp.y += sp.vy / h;
-        sp.vy += 0.25;
-        sp.alpha -= 0.03;
+        sp.vy += 0.18;
+        sp.alpha -= 0.025;
         if (sp.alpha <= 0) {
           splashParticles.splice(i, 1);
           continue;
         }
+        ctx.save();
         ctx.fillStyle = `rgba(224, 242, 254, ${sp.alpha})`;
         ctx.beginPath();
         ctx.arc(sp.x * w, sp.y * h, sp.size, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       }
     }
 
-    // ==================== CORE FISHING GAMEPLAY ====================
     function updateMainButton() {
       const btn = document.getElementById('mainActionBtn');
       const icon = document.getElementById('mainBtnIcon');
@@ -2325,9 +2492,9 @@
         btn.className = 'btn-game touch-none flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-sky-300/30';
         icon.className = 'fa-solid fa-water';
         text.textContent = 'LEMPAR KAIL';
-        banner.textContent = 'Tekan "Lempar Kail" (atau Spasi) untuk memancing!';
+        banner.textContent = 'Tekan tombol "Lempar Kail" di bawah untuk mulai memancing!';
       } else if (fishingState === 'WAITING') {
-        btn.className = 'btn-game touch-none flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 text-amber-300 font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-slate-600';
+        btn.className = 'btn-game touch-none flex-1 sm:flex-initial min-w-[230px] bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 text-amber-300 font-game text-base sm:text-lg tracking-wide py-3 px-6 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 border border-amber-400/40';
         icon.className = 'fa-solid fa-hourglass-half animate-spin';
         text.textContent = 'MENUNGGU SAMBARAN...';
         banner.textContent = 'Pelampung di air... Tunggu ikan menyambar umpanmu!';
@@ -2617,6 +2784,39 @@
       playCatchSound(rRank >= 3);
       addSplash(bobberPos.x, bobberPos.y, 26);
 
+      showCatchToast(fish, weight, sellPrice, catchRecord.uid);
+    }
+
+    function openBucketFishDetail(uid) {
+      const record = state.bucket.find(item => String(item.uid) === String(uid));
+      if (!record) return;
+      const fish = FISH_DB.find(f => f.id === record.fishId) || {
+        id: record.fishId,
+        name: record.name,
+        rarity: record.rarity,
+        locations: [state.location],
+        color: '#38bdf8',
+        accent: '#bae6fd',
+        desc: 'Biota asli perairan Nusantara.'
+      };
+
+      showFishDetailModal(fish, `${record.weight} kg`, formatRupiah(record.price), 'Berat Tangkapan', 'Estimasi Harga');
+    }
+
+    function openDexFishDetail(fishId) {
+      const fish = FISH_DB.find(f => f.id === fishId);
+      const record = state.dex[fishId];
+      if (!fish || !record) return;
+      showFishDetailModal(
+        fish,
+        `${record.maxWeight} kg (${record.count}x)`,
+        formatRupiah(fish.basePrice),
+        'Rekor Berat & Jumlah',
+        'Harga Dasar Jual'
+      );
+    }
+
+    function showFishDetailModal(fish, weightText, priceText, weightLabel = 'Berat Tangkapan', priceLabel = 'Estimasi Harga') {
       const rarityLabelMap = {
         Biasa: 'Biasa',
         TidakUmum: 'Tidak Umum',
@@ -2629,15 +2829,64 @@
       tagEl.textContent = rarityLabelMap[fish.rarity] || fish.rarity;
       tagEl.className = `inline-block text-xs font-extrabold px-3 py-1 rounded-full border mb-3 uppercase tracking-wider rarity-${fish.rarity}`;
 
-      document.getElementById('catchFishArt').innerHTML = createFishSVG(fish, 96);
+      document.getElementById('catchFishArt').innerHTML = createFishSVG(fish, 112);
       document.getElementById('catchFishName').textContent = fish.name;
-      const habNames = fish.locations.map(lid => (LOCATIONS.find(l => l.id === lid) || {}).name || lid).join(', ');
+      const habNames = (fish.locations || []).map(lid => (LOCATIONS.find(l => l.id === lid) || {}).name || lid).join(', ');
       document.getElementById('catchFishOrigin').textContent = `Habitat: ${habNames}`;
       document.getElementById('catchFishDesc').textContent = fish.desc;
-      document.getElementById('catchFishWeight').textContent = `${weight} kg`;
-      document.getElementById('catchFishPrice').textContent = formatRupiah(sellPrice);
+      document.getElementById('catchFishWeightLabel').textContent = weightLabel;
+      document.getElementById('catchFishWeight').textContent = weightText;
+      document.getElementById('catchFishPriceLabel').textContent = priceLabel;
+      document.getElementById('catchFishPrice').textContent = priceText;
 
       openModal('catchModal');
+    }
+
+    function showCatchToast(fish, weight, price, uid) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const rarityLabelMap = {
+        Biasa: 'Biasa',
+        TidakUmum: 'Tidak Umum',
+        Langka: 'Langka',
+        Epik: 'Epik',
+        Legendaris: 'Legendaris',
+        Mitos: 'Mitos'
+      };
+
+      const toast = document.createElement('div');
+      toast.onclick = () => {
+        openBucketFishDetail(uid);
+        toast.remove();
+      };
+      toast.className = 'pointer-events-auto cursor-pointer bg-slate-900/95 border border-sky-400/70 hover:border-amber-400 px-3 py-2.5 rounded-2xl shadow-2xl backdrop-blur-md flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0';
+      toast.innerHTML = `
+        <div class="w-12 h-9 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center shrink-0">
+          ${createFishSVG(fish, 42)}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded border rarity-${fish.rarity} uppercase">${rarityLabelMap[fish.rarity] || fish.rarity}</span>
+            <span class="text-[10px] font-bold text-emerald-400 truncate">+Masuk Ember</span>
+          </div>
+          <div class="text-xs font-extrabold text-white truncate mt-0.5">${fish.name}</div>
+          <div class="text-[10px] text-slate-300 flex items-center justify-between gap-2 mt-0.5">
+            <span>${weight} kg</span>
+            <span class="font-extrabold text-amber-300">${formatRupiah(price)}</span>
+          </div>
+        </div>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
     }
 
     function sellAllFish() {
@@ -2725,9 +2974,11 @@
           recentList.innerHTML = state.bucket.map(item => {
             const fishMeta = FISH_DB.find(f => f.id === item.fishId) || { color: '#38bdf8', accent: '#bae6fd', id: 'f' };
             return `
-              <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+              <div onclick="openBucketFishDetail('${item.uid}')" title="Klik untuk lihat gambar besar & detail ikan" class="bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-sky-400/70 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
                 <div class="flex items-center gap-2 min-w-0">
-                  <div class="w-9 h-7 flex items-center justify-center shrink-0">${createFishSVG(fishMeta, 34)}</div>
+                  <div class="w-11 h-9 rounded-lg bg-slate-900/90 border border-slate-700 flex items-center justify-center shrink-0 transition transform hover:scale-105">
+                    ${createFishSVG(fishMeta, 38)}
+                  </div>
                   <div class="min-w-0">
                     <div class="text-xs font-bold text-white truncate">${item.name}</div>
                     <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
@@ -3207,6 +3458,7 @@
       saveState();
       updateHUD();
       renderQuests();
+      syncInventoryToPortal();
       playCoinSound();
       showToast(`Prestasi "${q.title}" diklaim! +${formatRupiah(q.rewardMoney)}`, 'success');
     }
@@ -3270,7 +3522,7 @@
         const isCaught = !!record;
 
         return `
-          <div class="card-25d border ${isCaught ? 'border-slate-700' : 'border-slate-800/80 opacity-65'} rounded-2xl p-3 flex flex-col items-center text-center justify-between">
+          <div ${isCaught ? `onclick="openDexFishDetail('${fish.id}')"` : ''} class="card-25d border ${isCaught ? 'border-slate-700 hover:border-sky-400 cursor-pointer' : 'border-slate-800/80 opacity-65'} rounded-2xl p-3 flex flex-col items-center text-center justify-between">
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border rarity-${fish.rarity} mb-2">${fish.rarity}</span>
             <div class="w-20 h-16 flex items-center justify-center my-1 ${isCaught ? '' : 'brightness-0 invert opacity-25'}">
               ${createFishSVG(fish, 72)}
